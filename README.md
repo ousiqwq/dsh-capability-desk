@@ -8,23 +8,13 @@ DeepSeek Harness 的 Skill 与 MCP 管理插件。按全局或工作区设置可
 
 界面接入 DSH 原生 i18n，实时跟随 DSH 的语言设置。内置中英文词典；其他界面语言按 DSH 的规则回退到英文。
 
-## 一键安装
+## 安装本地版本
 
-兼容 DeepSeek Harness **0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.2**，Node.js **26**。
-
-通过 **npx** 安装（Node.js 26，无需全局安装 dsh 或 pnpm）：
+本地版 `1.3.5-local.1` 适配 DSH Web `0.2.3-alpha.2` 和 Node.js 26，使用目标 Web profile。
 
 ```bash
-npx --yes --package=@deepseek-ai/dsh@0.2.2-rc.2 --package=pnpm@11.28.5 dsh plugin --profile web add dsh-plugin-workspace-capabilities@latest
+dsh plugin --profile web add file:/absolute/path/dsh-plugin-workspace-capabilities-1.3.5-local.1.tgz
 ```
-
-在运行 DSH 的主机上，用原实例相同的账户和 `DSH_HOME` 执行。命令固定本轮验证的官方 DSH CLI，插件安装最新版；`web` 是目标 profile。已安装 DSH CLI 时也可使用：
-
-```bash
-dsh plugin --profile web add dsh-plugin-workspace-capabilities
-```
-
-在插件管理中启用插件，重启 DSH 并刷新页面，打开 **设置 → Skill 与 MCP**。
 
 ## Agent 预设兼容性
 

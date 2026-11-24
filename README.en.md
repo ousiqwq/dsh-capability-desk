@@ -8,23 +8,13 @@ Open **Settings → Skills & MCP**. Package: `dsh-plugin-workspace-capabilities`
 
 The interface uses DSH native i18n and follows language changes immediately. Chinese and English dictionaries are included; other interface languages use the native English fallback.
 
-## One-command installation
+## Local installation
 
-Compatible with DeepSeek Harness **0.2.1-rc.3 / 0.2.1-rc.5 / 0.2.2-rc.2** and Node.js **26**.
-
-Install with **npx** (Node.js 26; no global dsh or pnpm installation required):
+Local build `1.3.5-local.1` targets DSH Web `0.2.3-alpha.2` and Node.js 26. Use the intended Web profile.
 
 ```bash
-npx --yes --package=@deepseek-ai/dsh@0.2.2-rc.2 --package=pnpm@11.28.5 dsh plugin --profile web add dsh-plugin-workspace-capabilities@latest
+dsh plugin --profile web add file:/absolute/path/dsh-plugin-workspace-capabilities-1.3.5-local.1.tgz
 ```
-
-Run this on the DSH host with the same account and `DSH_HOME` as your existing instance. The command pins the verified official CLI and installs the latest plugin into the `web` profile. With the DSH CLI already installed, you can also use:
-
-```bash
-dsh plugin --profile web add dsh-plugin-workspace-capabilities
-```
-
-Enable the plugin in DSH's plugin manager, restart DSH, refresh the page, and open **Settings → Skills & MCP**.
 
 ## Agent preset compatibility
 

@@ -4,6 +4,21 @@ import { mkdtemp, readFile, writeFile, stat, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { allowed, canonical, emptyPolicy, validateState, workspaceOf } from '../policy.js';
+
+test('the unified Office skill respects legacy per-format and per-workspace choices', () => {
+  const state = emptyPolicy();
+  const global = state.global.skills;
+  Object.assign(global, { 'office-docx': true, 'office-xlsx': true, 'office-pptx': false });
+  assert.equal(allowed(state, 'skills', 'office'), false);
+  state.workspaces['/tmp/project'] = { skills: { 'office-pptx': true }, mcp: {} };
+  assert.equal(allowed(state, 'skills', 'office', '/tmp/project'), true);
+  global.office = true;
+  state.workspaces['/tmp/project'].skills['office-docx'] = false;
+  assert.equal(allowed(state, 'skills', 'office', '/tmp/project'), false);
+  state.workspaces['/tmp/project'].skills.office = true;
+  assert.equal(allowed(state, 'skills', 'office', '/tmp/project'), true);
+  assert.equal(global['office-pptx'], false);
+});
 import { PolicyStore } from '../store.js';
 import { bindScopeParent } from '@deepseek-ai/dsh-scope';
 

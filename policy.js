@@ -21,11 +21,25 @@ export function workspaceOf(scope, cwd) {
 export function emptyPolicy() {
   return { version: 1, revision: 0, discovery: { includeExternal: false }, defaults: { skills: false, mcp: false }, global: { skills: {}, mcp: {} }, workspaces: {}, approvals: {} };
 }
+const officeFormats = ['office-docx', 'office-pptx', 'office-xlsx'];
+export function inheritedOfficeRule(state, workspace) {
+  const local = state.workspaces[canonical(workspace)]?.skills ?? {};
+  const global = state.global.skills;
+  if (Object.hasOwn(local, 'office')) return;
+  const hasLocal = officeFormats.some(name => Object.hasOwn(local, name));
+  if (!hasLocal && (Object.hasOwn(global, 'office') || !officeFormats.some(name => Object.hasOwn(global, name)))) return;
+  const values = officeFormats.map(name => local[name] ?? global.office ?? global[name] ?? state.defaults.skills);
+  return { enabled: values.every(Boolean), mixed: new Set(values).size > 1 };
+}
 export function allowed(state, kind, key, workspace = '', sourceWorkspace = '') {
   if (!state || state.blocked) return false;
   if (sourceWorkspace && canonical(sourceWorkspace) !== canonical(workspace)) return false;
   const rules = state.workspaces[canonical(workspace)]?.[kind];
   if (rules && Object.hasOwn(rules, key)) return rules[key];
+  if (kind === 'skills' && key === 'office') {
+    const inherited = inheritedOfficeRule(state, workspace);
+    if (inherited) return inherited.enabled;
+  }
   if (Object.hasOwn(state.global[kind], key)) return state.global[kind][key];
   return state.defaults[kind];
 }

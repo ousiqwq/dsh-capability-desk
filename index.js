@@ -52,7 +52,7 @@ export async function apply(ctx, config) {
   ctx.inject(['settings'], child => child.settings.configure({ auto: false }, ctx.fiber));
   ctx.inject(['webServer', 'connection'], child => {
     const api = createApi(child, store, discovery, runtime, { syncSources, translations });
-    child.effect(() => child.webServer.register({ kind: 'prefix', path: BASE, handler: api.handler }), 'capabilities: authenticated settings API');
+    child.effect(() => child.webServer.register({ kind: 'prefix', path: BASE, auth: 'required', handler: api.handler }), 'capabilities: authenticated settings API');
   });
   let scanning = false;
   const timer = setInterval(async () => {

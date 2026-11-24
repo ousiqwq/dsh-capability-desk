@@ -6,6 +6,7 @@ window.__ModuleLoader__.load({
     /* i18n:start */
 const NS="capabilityDesk";
 const zh={
+  "旧 Office 格式的权限不同。请选择统一的 Office 规则。": "旧 Office 格式的权限不同。请选择统一的 Office 规则。",
   "翻译任务队列已满，请稍后重试。": "翻译任务队列已满，请稍后重试。",
   "翻译任务已过期，请重试。": "翻译任务已过期，请重试。",
   "翻译任务：{p0} 项处理中 · {p1} 项排队 · 已完成 {p2}/{p3}": "翻译任务：{p0} 项处理中 · {p1} 项排队 · 已完成 {p2}/{p3}",
@@ -144,6 +145,7 @@ const zh={
   "策略文件无法读取，Skill 和 MCP 已暂停。请恢复 policy.json 备份后重启服务。": "策略文件无法读取，Skill 和 MCP 已暂停。请恢复 policy.json 备份后重启服务。"
 };
 const en={
+  "旧 Office 格式的权限不同。请选择统一的 Office 规则。": "The former Office formats have different permissions. Choose one rule for Office.",
   "翻译任务队列已满，请稍后重试。": "The translation queue is full. Try again later.",
   "翻译任务已过期，请重试。": "The translation task has expired. Retry.",
   "翻译任务：{p0} 项处理中 · {p1} 项排队 · 已完成 {p2}/{p3}": "Translation tasks: {p0} processing · {p1} queued · {p2}/{p3} done",
@@ -310,7 +312,7 @@ function installLocale(ctx) {
 .wc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}.wc-row>.wc-grow{flex:1;min-width:0}
 .wc-scope-controls,.wc-language-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
 .wc-field,.wc-scope-field{display:flex;flex-direction:column;gap:6px;min-width:0}.wc-input{width:100%;min-width:0}.wc-language-input{height:36px}
-.wc-scope-menu{width:100%;min-width:0}.wc-scope-trigger{width:100%;min-width:0;justify-content:space-between;gap:8px;text-align:left}.wc-scope-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wc-scope-trigger>svg{flex:none}
+.wc-scope-menu{width:100%;min-width:0}.wc-page .wc-scope-trigger{width:100%;min-width:0;justify-content:space-between;gap:8px;text-align:left}.wc-scope-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wc-scope-trigger>svg{flex:none}
 .wc-scope-option{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}.wc-scope-path{color:var(--dsw-alias-label-caption);font-size:11px;line-height:15px;font-weight:400;white-space:normal;overflow-wrap:anywhere}.wc-scope-option>span{white-space:normal;overflow-wrap:anywhere}
 .wc-card{border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);padding:13px;display:flex;flex-direction:column;gap:9px;min-width:0}
 .wc-name{font-size:14px;font-weight:600;overflow-wrap:anywhere;min-width:0;flex:1}.wc-badge{font-size:11px;border-radius:var(--dsw-radius-md);padding:2px 8px;background:var(--dsw-alias-interactive-bg-hover);white-space:nowrap}.wc-on,.wc-success{color:var(--dsw-alias-state-success-primary)}.wc-off{color:var(--dsw-alias-label-secondary)}
@@ -526,6 +528,7 @@ function installLocale(ctx) {
           h('div', { className: 'wc-row' }, h('strong', { className: 'wc-name' }, item.name),
             h('span', { className: 'wc-badge ' + (item.enabled ? 'wc-on' : 'wc-off') }, item.enabled ? tr("可用") : isMcp && item.requested && !item.approved ? tr("待批准") : tr("已禁用")), select),
           description(item, (isMcp ? 'mcp:' : 'skill:') + key),
+          item.mixedOfficeRules && h('p', { className: 'wc-muted' }, tr("旧 Office 格式的权限不同。请选择统一的 Office 规则。")),
           isMcp && h(React.Fragment, null,
             item.workspace && h('p', { className: 'wc-source' }, tr("所属工作区：") + item.workspace),
             h('p', { className: 'wc-muted' }, item.transport + ' · ' + item.launch),

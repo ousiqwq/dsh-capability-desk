@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { stat } from 'node:fs/promises';
-import { canonical, allowed, PolicyError } from './policy.js';
+import { canonical, allowed, inheritedOfficeRule, PolicyError } from './policy.js';
 import { publicMcp } from './discovery.js';
 import { translationTargets } from './translations.js';
 
@@ -22,6 +22,7 @@ export function createApi(ctx, store, discovery, runtime, { syncSources, transla
     const observation = await runtime.originalSnapshot(workspace ? { cwd: workspace } : {});
     const rules = workspace ? state.workspaces[workspace] ?? { skills: {}, mcp: {} } : state.global;
     const skills = observation.skills.map(item => ({ name: item.name, description: item.description, source: item.source,
+      ...(item.name === 'office' && inheritedOfficeRule(state, workspace)?.mixed ? { mixedOfficeRules: true } : {}),
       path: item.path ?? '', provider: item.provider, rule: rules.skills[item.name] ?? null,
       global: allowed(state, 'skills', item.name), enabled: allowed(state, 'skills', item.name, workspace), invocation: item.invocation }));
     const mcp = [...discovery.rows.values()].filter(row => !row.external || state.discovery.includeExternal).map(row => ({ ...publicMcp(row), rule: rules.mcp[row.id] ?? null,
@@ -126,8 +127,9 @@ export function createApi(ctx, store, discovery, runtime, { syncSources, transla
     const task = tasks.get(id); if (task) { task.controller.abort(); tasks.delete(id); }
     return { cancelled: true };
   }
-  async function handler(request, response) {
-    const rejection = ctx.connection.requestRejection(request);
+  async function handler(request, response, peer) {
+    const rejection = peer ? (peer.principal?.kind === 'owner' ? undefined : 403)
+      : typeof ctx.connection.requestRejection === 'function' ? ctx.connection.requestRejection(request) : 401;
     if (rejection !== undefined) return send(response, rejection, { error: '请使用受信任的 Harness 页面访问设置。' });
     const controller = new AbortController();
     const abort = () => { if (!response.writableEnded) controller.abort(); };

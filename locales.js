@@ -1,4 +1,5 @@
 export const zh = {
+  "旧 Office 格式的权限不同。请选择统一的 Office 规则。": "旧 Office 格式的权限不同。请选择统一的 Office 规则。",
   "翻译任务队列已满，请稍后重试。": "翻译任务队列已满，请稍后重试。",
   "翻译任务已过期，请重试。": "翻译任务已过期，请重试。",
   "翻译任务：{p0} 项处理中 · {p1} 项排队 · 已完成 {p2}/{p3}": "翻译任务：{p0} 项处理中 · {p1} 项排队 · 已完成 {p2}/{p3}",
@@ -138,6 +139,7 @@ export const zh = {
   "策略文件无法读取，Skill 和 MCP 已暂停。请恢复 policy.json 备份后重启服务。": "策略文件无法读取，Skill 和 MCP 已暂停。请恢复 policy.json 备份后重启服务。"
 };
 export const en = {
+  "旧 Office 格式的权限不同。请选择统一的 Office 规则。": "The former Office formats have different permissions. Choose one rule for Office.",
   "翻译任务队列已满，请稍后重试。": "The translation queue is full. Try again later.",
   "翻译任务已过期，请重试。": "The translation task has expired. Retry.",
   "翻译任务：{p0} 项处理中 · {p1} 项排队 · 已完成 {p2}/{p3}": "Translation tasks: {p0} processing · {p1} queued · {p2}/{p3} done",

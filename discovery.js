@@ -54,7 +54,18 @@ export function normalizeMcp(name, raw, source, workspace = '', native = false) 
       config = { transport: 'streamable-http', serverName: namespace, url: url.toString(), headers };
     } else throw new Error('未发现 command 或 url。');
     if (JSON.stringify(config).includes('${env:')) throw new Error('DSH 服务环境中缺少配置引用的环境变量。');
-    config.toolCallTimeoutMs = 60000; config.failOnStartupError = true;
+    if (value.toolLoading !== undefined) {
+      if (!['eager','on-demand'].includes(value.toolLoading)) throw new Error('无效的 MCP 工具加载方式。');
+      config.toolLoading = value.toolLoading;
+    }
+    if (value.oauth !== undefined) {
+      if (!object(value.oauth) || config.transport !== 'streamable-http' || Object.keys(config.headers).some(key=>key.toLowerCase()==='authorization')) throw new Error('OAuth 仅适用于未设置 Authorization 的 HTTP 服务。');
+      // Imports receive their own credential address. Native entries retain the host-managed address.
+      config.oauth = {...value.oauth, credentialKey:native?value.oauth.credentialKey:'mcp-client/'+namespace};
+    }
+    config.toolCallTimeoutMs = value.toolCallTimeoutMs ?? 60000;
+    if (!Number.isSafeInteger(config.toolCallTimeoutMs) || config.toolCallTimeoutMs <= 0) throw new Error('无效的 MCP 工具超时。');
+    config.failOnStartupError = true;
     config.reconnect = { enabled: true, initialDelayMs: 1000, maxDelayMs: 30000, maxAttempts: 10 };
   } catch (error) { problem = error.message; }
   // Raw credentials never leave the backend; approval also invalidates on credential rotation.

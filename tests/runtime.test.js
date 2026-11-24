@@ -6,6 +6,7 @@ import SkillRegistry from '@deepseek-ai/dsh-skill';
 import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools';
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt';
 import McpResources from '@deepseek-ai/dsh-mcp-resources';
+import mcpClient from '@deepseek-ai/dsh-mcp-client/package.json' with { type: 'json' };
 import { createScope } from '@deepseek-ai/dsh-scope';
 import { createRuntime } from '../runtime.js';
 import { emptyPolicy } from '../policy.js';
@@ -15,6 +16,9 @@ import { installLegacySkillPolicy } from './legacy-skill-policy.js';
 
 export async function fixture(t) {
   const ctx = new Context();
+  if (SystemPrompt.inject?.includes('sessionProjections')) {
+    await ctx.plugin((await import('@deepseek-ai/dsh-session-projection')).default).await();
+  }
   await ctx.plugin(SystemPrompt, {}).await(); await ctx.plugin(ToolRuntime, {}).await();
   await mountExecutor(ctx);await ctx.plugin(SkillRegistry).await(); await ctx.plugin(McpResources).await();
   const store = { state: emptyPolicy() }, agents = [];
@@ -149,13 +153,16 @@ test('real ToolRuntime guards block MCP and resources, allow ordinary tools, and
 test('system prompt hides disabled MCP schemas, instructions and resource names, preserving persona', async t => {
   const f = await fixture(t), row = { id: 'native:test', namespace: 'test', native: true, workspace: '' }; f.discovery.rows.set(row.id, row);
   f.ctx.systemPrompt.section({ name: 'mcp:test', order: 1, text: 'secret instructions' });
+  f.ctx.systemPrompt.section({ name: 'mcp:test:tools', order: 1, text: 'on-demand catalog example' });
   f.ctx.systemPrompt.section({ name: 'persona:keep', order: 2, text: 'keep my personality' });
   f.ctx.tools.register(defineTool({ name: 'mcp__test__ping', description: 'ping', parameters: {}, output: { schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] }, execute: async () => true }));
   const prompt = await f.ctx.systemPrompt.assemble();
+  assert.ok(!prompt.sections.some(s => s.name === 'mcp:test:tools'));
   assert.ok(!JSON.stringify(prompt).includes('secret instructions')); assert.ok(!prompt.tools.some(tool => tool.name.startsWith('mcp__')));
   assert.ok(JSON.stringify(prompt).includes('keep my personality'));
   f.store.state.global.mcp[row.id] = true;
   const enabled = await f.ctx.systemPrompt.assemble(); assert.ok(JSON.stringify(enabled).includes('secret instructions')); assert.ok(enabled.tools.some(tool => tool.name.startsWith('mcp__')));
+  assert.ok(enabled.sections.some(s => s.name === 'mcp:test:tools'));
 });
 test('unrecognized or ambiguous MCP namespaces are denied conservatively', async t => {
   const f = await fixture(t);
@@ -183,6 +190,33 @@ test('approved stdio MCP connects using the native client, dispatches and discon
   assert.equal((await f.execute('read_mcp_resource',{server:row.namespace,uri:'test://one'},a)).isError,true);
   f.store.state.global.mcp[row.id]=false;await f.runtime.changed();
   assert.equal(f.runtime.connectionStatus(row),'disconnected');assert.ok(!f.ctx.tools.schemas().some(t=>t.name===name));
+});
+
+test('MCP respects workspace revocation with the loading mode supported by the host', async t => {
+ const {mkdtemp,readFile,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const {fileURLToPath}=await import('node:url');const {normalizeMcp}=await import('../discovery.js');
+ const dir=await mkdtemp(join(tmpdir(),'cap-demand-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ const f=await fixture(t),log=join(dir,'calls'),a=f.agent('/tmp/a'),b=f.agent('/tmp/b');
+ const row=normalizeMcp('fixture',{command:process.execPath,args:[fileURLToPath(new URL('./fake-mcp.mjs',import.meta.url)),log],toolLoading:'on-demand'},join(dir,'config.json'));
+ f.discovery.rows.set(row.id,row);f.store.state.workspaces['/tmp/a']={skills:{},mcp:{[row.id]:true}};
+ f.store.state.approvals[row.id]=row.fingerprint;await f.runtime.changed();
+ const prefix='mcp__'+row.namespace+'__',loader=prefix+'load_tools',ping=prefix+'ping';
+ const eagerOnly = ['0.2.1-rc.3', '0.2.1-rc.5', '0.2.2-rc.2'].includes(mcpClient.version);
+ const entry = eagerOnly ? ping : loader;
+ for(let i=0;i<100&&!f.ctx.tools.get(entry,a);i++)await new Promise(r=>setTimeout(r,20));
+ assert.ok(f.ctx.tools.get(entry,a));
+ if (eagerOnly) {
+   assert.ok(!f.ctx.tools.get(loader,a));
+   assert.equal((await f.execute(ping,{},b)).isError,true);
+ } else {
+   assert.ok(!f.ctx.tools.get(ping,a));
+   assert.equal((await f.execute(loader,{tools:['ping']},b)).isError,true);
+   const loaded=await f.execute(loader,{tools:['ping']},a);assert.equal(loaded.isError,false,JSON.stringify(loaded));
+ }
+ assert.equal((await f.execute(ping,{},a)).isError,false);
+ f.store.state.workspaces['/tmp/a'].mcp[row.id]=false;await f.runtime.changed();
+ assert.equal((await f.execute(ping,{},a)).isError,true);assert.equal(await readFile(log,'utf8'),'called\n');
 });
 
 test('real filesystem provider discovers project Skills and policy governs their bodies', async t => {

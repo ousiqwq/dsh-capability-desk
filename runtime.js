@@ -100,8 +100,8 @@ export function createRuntime(ctx, store, discovery) {
         })} : {}),
         sections: result.sections.flatMap(section => {
           if (section.name.startsWith('mcp:')) {
-            const name = section.name.slice(4);
-            return allowedRows.some(row => row.namespace === name) ? [section] : [];
+            return allowedRows.some(({ namespace }) => section.name === 'mcp:' + namespace ||
+              section.name === 'mcp:' + namespace + ':tools') ? [section] : [];
           }
           if (section.name === 'mcp-resource-servers') return allowedRows.length ? [{ ...section,
             text: 'Available MCP resource servers for this workspace: ' + JSON.stringify([...new Set(allowedRows.map(row => row.namespace))]) + '. Use these names as the server argument for MCP resource tools.' }] : [];
