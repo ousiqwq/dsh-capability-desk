@@ -312,15 +312,19 @@ function installLocale(ctx) {
 .wc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}.wc-row>.wc-grow{flex:1;min-width:0}
 .wc-scope-controls,.wc-language-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
 .wc-field,.wc-scope-field{display:flex;flex-direction:column;gap:6px;min-width:0}.wc-input{width:100%;min-width:0}.wc-language-input{height:36px}
-.wc-scope-menu{width:100%;min-width:0}.wc-page .wc-scope-trigger{width:100%;min-width:0;justify-content:space-between;gap:8px;text-align:left}.wc-scope-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wc-scope-trigger>svg{flex:none}
+.wc-scope-menu{width:100%;min-width:0}
+.wc-page :is(.wc-scope-trigger,.wc-rule-trigger){width:100%;min-width:0;justify-content:space-between;gap:8px;text-align:left}
+.wc-scope-name,.wc-rule-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(.wc-scope-trigger,.wc-rule-trigger)>svg{flex:none}
 .wc-scope-option{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}.wc-scope-path{color:var(--dsw-alias-label-caption);font-size:11px;line-height:15px;font-weight:400;white-space:normal;overflow-wrap:anywhere}.wc-scope-option>span{white-space:normal;overflow-wrap:anywhere}
 .wc-card{border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);padding:13px;display:flex;flex-direction:column;gap:9px;min-width:0}
 .wc-name{font-size:14px;font-weight:600;overflow-wrap:anywhere;min-width:0;flex:1}.wc-badge{font-size:11px;border-radius:var(--dsw-radius-md);padding:2px 8px;background:var(--dsw-alias-interactive-bg-hover);white-space:nowrap}.wc-on,.wc-success{color:var(--dsw-alias-state-success-primary)}.wc-off{color:var(--dsw-alias-label-secondary)}
 .wc-error{color:var(--dsw-alias-state-error-primary);white-space:pre-wrap;overflow-wrap:anywhere}.wc-success,.wc-description{font-size:12px}.wc-description{overflow-wrap:anywhere}.wc-source{font-size:11px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
 .wc-translated{white-space:pre-wrap;overflow-wrap:anywhere}.wc-translated-title{font-size:13px;font-weight:500;color:var(--dsw-alias-label-secondary)}.wc-tools{display:flex;flex-direction:column;gap:10px}.wc-tool{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--dsw-alias-border-l2);padding-top:9px;min-width:0}.wc-progress{font-size:12px;color:var(--dsw-alias-state-business-primary);overflow-wrap:anywhere}
-.wc-item-footer{display:flex;align-items:center;gap:8px;min-width:0}.wc-item-path{flex:1;min-width:0;font-size:10px;line-height:14px;overflow-wrap:anywhere}.wc-translation-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;min-width:0}.wc-translation-actions button{flex:none}.wc-translate-icon,.wc-clear-translation-icon{width:28px;padding:0}
+.wc-item-footer{display:flex;align-items:center;gap:8px;min-width:0}.wc-item-path{flex:1;min-width:0;font-size:10px;line-height:14px;overflow-wrap:anywhere}.wc-translation-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;min-width:0}.wc-translation-actions button{flex:none}
+.wc-translation-actions :is(.wc-translate-icon,.wc-clear-translation-icon){width:28px;padding:0}
 .wc-workspace-add{display:flex;flex-direction:column;gap:6px;min-width:0}
-.wc-list{display:flex;flex-direction:column;gap:10px}.wc-rule{width:124px;flex:none;min-width:0}.wc-rule-trigger{width:100%;justify-content:space-between;gap:8px}.wc-rule-trigger>svg{flex:none}.wc-count{font-size:12px}.wc-page details summary{cursor:pointer}
+.wc-list{display:flex;flex-direction:column;gap:10px}.wc-rule{width:124px;flex:none;min-width:0}.wc-count{font-size:12px}.wc-page details summary{cursor:pointer}
 .wc-toggle{display:flex;align-items:center;gap:8px;min-width:0}.wc-toggle>button{flex:none}.wc-toggle>span{min-width:0;overflow-wrap:anywhere}
 @container(max-width:420px){.wc-rule{width:100%}.wc-card{padding:11px}}
 .wc-page{container-type:inline-size}
@@ -370,7 +374,7 @@ function installLocale(ctx) {
     function RuleSelect({label,value,options,disabled,onChange}) {
       const [open,setOpen]=React.useState(false),anchorRef=React.useRef(null);
       React.useEffect(()=>{if(disabled)setOpen(false);},[disabled]);
-      return h(AnchoredMenu,{anchorRef,open:open&&!disabled,items:options,selectedId:value,portal:true,minWidthFromAnchor:true,className:'wc-rule',onClose:()=>setOpen(false),onSelect:id=>{setOpen(false);onChange(id);},anchor:h(Button,{ref:anchorRef,variant:'outline',className:'wc-rule-trigger',disabled,'aria-label':label,'aria-haspopup':'menu','aria-expanded':open&&!disabled,onClick:()=>setOpen(current=>!current)},options.find(item=>item.id===value)?.label,h(IconChevronDownOutlineRegular,{size:14,'aria-hidden':true}))});
+      return h(AnchoredMenu,{anchorRef,open:open&&!disabled,items:options,selectedId:value,portal:true,minWidthFromAnchor:true,className:'wc-rule',onClose:()=>setOpen(false),onSelect:id=>{setOpen(false);onChange(id);},anchor:h(Button,{ref:anchorRef,variant:'outline',className:'wc-rule-trigger',disabled,'aria-label':label,'aria-haspopup':'menu','aria-expanded':open&&!disabled,onClick:()=>setOpen(current=>!current)},h('span',{className:'wc-rule-label'},options.find(item=>item.id===value)?.label),h(IconChevronDownOutlineRegular,{size:14,'aria-hidden':true}))});
     }
     function ScopeSelect({value,workspaces,disabled,onChange}) {
       const [open,setOpen]=React.useState(false),anchorRef=React.useRef(null);
