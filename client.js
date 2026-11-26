@@ -885,7 +885,7 @@ function installLocale(ctx) {
           h(Tooltip, { label: hint, portal: true, side: 'bottom', delayMs: 400 }, button(translateIcon(), () => translate([key], { force: true }),
             { variant: item.translation?.status === 'translated' && showTranslation ? 'toolbar' : 'ghost', size: 'sm', className: 'wc-translate-icon', disabled: busy || pending || !view.translation.available, 'aria-busy': pending, 'aria-label': tr("重新翻译 ") + item.name, title: hint })));
       }
-      function description(item, key) {
+      function description(item) {
         const translated = showTranslation && item.translation?.status !== 'same_language' && item.translation;
         return h(React.Fragment, null,
           translated?.title && translated.title !== item.name && h('p', { className: 'wc-translated-title' }, translated.title),
@@ -893,21 +893,24 @@ function installLocale(ctx) {
             h('details', { className: 'wc-source' }, h('summary', null, tr("查看原文")), h('p', { className: 'wc-description' }, item.description))) : item.description && h('p', { className: 'wc-description' }, item.description),
           item.translation?.status === 'same_language' && h('p', { className:'wc-muted' }, tr("已是目标语言")));
       }
-      function renderItem({item,kind}) {
+      function renderItem({id,item,kind}) {
         const isMcp = kind === 'mcp', key = isMcp ? item.id : item.name;
         const foreign = isMcp && item.workspace && workspace !== item.workspace;
         const select=h(RuleSelect,{label:item.name+tr(" 规则"),value:item.rule===null?'inherit':String(item.rule),disabled:busy||!!view.error||!!foreign,options:[{id:'inherit',label:workspace?tr("继承全局"):tr("使用默认")},{id:'true',label:tr("启用")},{id:'false',label:tr("禁用")}],onChange:value=>action({action:'rule',kind,key,value:value==='inherit'?null:value==='true'})});
         return h('article', { className: 'wc-card', key, 'data-capability': key },
           h('div', { className: 'wc-row' }, h('strong', { className: 'wc-name' }, item.name),
             h('span', { className: 'wc-badge ' + (item.enabled ? 'wc-on' : 'wc-off') }, item.enabled ? tr("可用") : isMcp && item.requested && !item.approved ? tr("待批准") : tr("已禁用")), select),
-          description(item, (isMcp ? 'mcp:' : 'skill:') + key),
+          description(item),
           item.blockedBy && h('p', { className: 'wc-muted' }, tr("已随文件夹「{p0}」停用", { p0: item.blockedBy })),
           item.mixedOfficeRules && h('p', { className: 'wc-muted' }, tr("旧 Office 格式的权限不同。请选择统一的 Office 规则。")),
           isMcp && h(React.Fragment, null,
             item.workspace && h('p', { className: 'wc-source' }, tr("所属工作区：") + item.workspace),
             h('p', { className: 'wc-muted' }, item.transport + ' · ' + item.launch),
             h('p', { className: 'wc-muted' }, statusLabels[item.status] + ' · ' + item.tools + tr(" 个工具")),
-            item.toolDetails?.length > 0 && h('details', null, h('summary', null, tr("工具说明 (") + item.toolDetails.length + ')'), h('div', { className: 'wc-tools' }, ...item.toolDetails.map(tool => h('div', { className: 'wc-tool', key: tool.name }, h('p', { className: 'wc-name' }, tool.name), description(tool, 'tool:' + tool.name))))),
+            item.toolDetails?.length > 0 && h('details', null,
+              h('summary', null, tr("工具说明 (") + item.toolDetails.length + ')'),
+              h('div', { className: 'wc-tools' }, item.toolDetails.map(tool => h('div', { className: 'wc-tool', key: tool.name },
+                h('p', { className: 'wc-name' }, tool.name), description(tool), translationActions(tool, 'tool:' + tool.name))))),
             item.envNames?.length > 0 && h('p', { className: 'wc-source' }, tr("环境变量名称：") + item.envNames.join('、')),
             item.problem && h('p', { className: 'wc-error' }, item.problem),
             foreign && h('p', { className: 'wc-muted' }, tr("切换到该来源工作区后可设置。")),
@@ -915,7 +918,8 @@ function installLocale(ctx) {
             item.approved && !item.native && h('p', { className: 'wc-source' }, tr("此配置已批准；修改源配置后需要重新批准。"))),
           workspace && h('p', { className: 'wc-source' }, tr("全局：") + (item.global ? tr("启用") : tr("禁用")) + (item.rule === null ? tr(" · 当前继承全局") : tr(" · 当前使用工作区规则"))),
           h('div', { className:'wc-item-footer' },
-            h('p', { className:'wc-source wc-item-path' }, tr("来源：") + (item.path || item.source) + (!isMcp ? ' · ' + item.provider : ''))));
+            h('p', { className:'wc-source wc-item-path' }, tr("来源：") + (item.path || item.source) + (!isMcp ? ' · ' + item.provider : '')),
+            translationActions(item, id)));
       }
       return h('section', { className:'wc-page' },
         error && h(Toast,{key:error,text:messageText(error),icon:h(IconWarningOutlineRegular,{size:16}),holdMs:6000,onDone:()=>setError('')}), view?.error && h('p', { className: 'wc-error', role: 'alert' }, messageText(view.error)),

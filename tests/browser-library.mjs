@@ -32,13 +32,23 @@ try {
   b=await chromium.launch({executablePath:process.env.DSH_TEST_CHROME,headless:true});
   const page=await b.newPage({locale:'zh-CN',viewport:{width:1440,height:960},colorScheme:'dark'}),errors=[];
   page.on('pageerror',err=>errors.push(err.message));
+  const welcome=page.getByRole('dialog',{name:/^(开始使用|Get started)$/});
+  await page.addLocatorHandler(welcome,async () => {
+    // The sign-in prompt can open behind Settings during reload.
+    await welcome.getByRole('button',{name:/^(关闭|Close)$/}).evaluate(button => button.click());
+  });
   await page.goto(root+'/?token='+token);page.setDefaultTimeout(10000);
 const button=(name,parent=page)=>parent.getByRole('button',{name,exact:true});
 await page.getByRole('button',{name:/^(继续|Continue)$/}).click({timeout:1500}).catch(()=>{});
-await page.getByRole('dialog',{name:/^(开始使用|Get started)$/}).getByRole('button',{name:/^(关闭|Close)$/}).click({timeout:1500}).catch(()=>{});
 await button('账号菜单').click();await page.getByText('设置',{exact:true}).last().click();await button('Skill 与 MCP').click();
 const app=page.locator('.wc-page'), home=app.locator('.wc-section').first(), prefs=page.getByRole('dialog',{name:'Skill 与 MCP 设置',exact:true});
 const btn=name=>button(name,app), menu=name=>page.getByRole('menuitem',{name,exact:true}), editor=page.locator('.wc-folder-dialog');
+const card=key=>app.locator('article[data-capability="'+key+'"]');
+async function checkTranslationControls(item, name) {
+  const footer=item.locator('.wc-item-footer');
+  await button('去除翻译 '+name,footer).waitFor();
+  await button('重新翻译 '+name,footer).waitFor();
+}
 const state=async()=>{const res=await page.request.get(root+'/workspace-capabilities/v1/state');assert.equal(res.status(),200);return res.json()};
 const mutate=async(fn)=>{const resp=page.waitForResponse(r=>r.url().endsWith('/action')&&r.request().method()==='POST');await fn();const r=await resp;if(!r.ok())throw Error(String(r.status())+' '+await r.text());await page.waitForFunction(()=>!document.querySelector('.wc-library-bar button:disabled'));return r.json()};
 const idRow=id=>app.locator('[data-node="'+id+'"]');const folderName='数据整理',inner='日历',second='归档';
@@ -68,11 +78,15 @@ async function drag(id,target){const data=await mutate(()=>idRow(id).dragTo(idRo
 await drag('skill:'+leaf,nested);await drag('mcp:'+mcp.id,nested);
 await mutate(()=>idRow(f).getByRole('switch').click());
 await idRow('skill:'+leaf).locator('.wc-lead').click();assert.ok((await app.locator('[data-capability="'+leaf+'"]').innerText()).includes(folderName));
+await checkTranslationControls(card(leaf),leaf);
 await mutate(()=>idRow(f).getByRole('switch').click());
 await idRow('skill:'+leaf).locator('.wc-lead').click();
 if (output) {await home.screenshot({path:join(output,'folders.png')});await btn('设置').click();await prefs.screenshot({path:join(output,'settings.png'),animations:'disabled'});await button('完成',prefs).click();}
 const folders=await idRow(f).evaluate(el=>[getComputedStyle(el).borderTopWidth,getComputedStyle(el.parentElement).borderBottomWidth]);assert.deepEqual(folders,['0px','0px']);
-await btn('平铺卡片').click();await page.getByRole('searchbox').fill(inner);assert.equal(await app.locator('.wc-flat').count(),2);await page.getByRole('searchbox').fill('');await page.getByRole('tab',{name:/MCP/}).click();assert.ok(await app.locator('.wc-flat [data-capability="'+mcp.id+'"]').count());
+await btn('平铺卡片').click();await page.getByRole('searchbox').fill(inner);assert.equal(await app.locator('.wc-flat').count(),2);
+await checkTranslationControls(card(leaf),leaf);
+await page.getByRole('searchbox').fill('');await page.getByRole('tab',{name:/MCP/}).click();
+await checkTranslationControls(card(mcp.id),mcp.name);
 await btn('设置').click();await button('完成',prefs).click();assert.equal(await btn('平铺卡片').getAttribute('aria-pressed'),'true');
 await page.getByRole('tab',{name:/全部/}).click();await btn('文件夹').click();await idRow(nested).click({button:'right'});await menu('编辑文件夹').click();await editor.getByLabel('名称',{exact:true}).fill(inner+'工具');await mutate(()=>button('保存',editor).click());
 await idRow(nested).click({button:'right'});await menu('移动到…').click();await editor.getByLabel('目标文件夹').selectOption(f2);await mutate(()=>button('保存',editor).click());

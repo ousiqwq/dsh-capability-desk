@@ -69,7 +69,7 @@ Inspect sources, connection status, and tool lists, and configure availability f
 3. Enable **Scan other applications’ Skills / MCP (global)** when additional sources are needed.
 4. Select **Approve configuration and enable connection** for newly discovered external MCP servers. Changed configurations require approval again.
 5. In **Settings → Translations**, set **Translate into** and choose **Save language**, or leave the target blank to follow the interface.
-6. Valid cached translations appear automatically without a model call. Expand **Individual translation**, select a Skill, MCP or tool, then clear its cache or regenerate its translation using the current model. Only **Translate this list** skips matching languages and reuses cached results. **Show translations** can temporarily show originals; reopening the page defaults to cached translations again.
+6. Valid cached translations appear automatically without a model call. Expand an item in the folder view or switch to Cards, then use the icons at the bottom right of the card to remove or regenerate its translation. For an individual MCP tool, expand **Tool descriptions**. You can also select an item under **Settings → Translations → Individual translation**. Only **Translate this list** skips matching languages and reuses cached results. **Show translations** can temporarily show originals. Reopening the page defaults to cached translations again.
 
 Subagents use the root session's workspace rules. Changes do not require a new conversation, but cannot retract content already loaded into the model context. Ordinary file and terminal tools continue to follow DSH's own permissions.
 
