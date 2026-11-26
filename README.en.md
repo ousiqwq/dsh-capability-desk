@@ -46,9 +46,13 @@ See [four-preset acceptance](docs/AGENT-PRESET-COMPATIBILITY.md).
 
 ### Workspace rules and Skill translations
 
-Select a scope, change each capability's rule, and manage translated text using the item icons and Show translations switch.
+The library opens in folder view. Right-click to create folders and nested folders with descriptions. Drag a Skill or MCP into a folder, or drag to a row edge to reorder it. Switch to Cards to see full details.
 
-Screenshots show the current native DSH UI with isolated sample data; settings are expanded for readability.
+On first use, all folders start collapsed and expansion memory is off. Under **Settings → General**, turn on memory to restore expanded folders and item details in this browser. With memory off, choose whether to start with all folders expanded or collapsed. Expanding search results only affects the current search.
+
+Folder organization is shared across workspaces. A folder switch applies in the selected rule scope. Turning a folder back on restores each item’s original rule. Dissolving a folder moves its contents up one level.
+
+The screenshots below show workspace rules, sources and translations in the previous card layout.
 
 ![Workspace Skill rules and translations](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/skills.en.png?v=1.3.4)
 
@@ -60,12 +64,12 @@ Inspect sources, connection status, and tool lists, and configure availability f
 
 ## Usage
 
-1. Choose **Global default** to configure defaults and individual capability rules.
+1. Choose **Global default** to edit individual rules. Open **Settings** for the two default-availability switches and external discovery. All three start off.
 2. Select a workspace and choose **Inherit global / Enable / Disable**.
 3. Enable **Scan other applications’ Skills / MCP (global)** when additional sources are needed.
 4. Select **Approve configuration and enable connection** for newly discovered external MCP servers. Changed configurations require approval again.
-5. Set **Translate into** and choose **Save language**, or leave the target blank to follow the interface.
-6. Valid cached translations appear automatically without a model call. Each item has one translation icon: one click regenerates its translation using the current model, including same-language content. Only **Translate this list** skips matching languages and reuses cached results. **Show translations** can temporarily show originals; reopening the page defaults to cached translations again.
+5. In **Settings → Translations**, set **Translate into** and choose **Save language**, or leave the target blank to follow the interface.
+6. Valid cached translations appear automatically without a model call. Expand **Individual translation**, select a Skill, MCP or tool, then clear its cache or regenerate its translation using the current model. Only **Translate this list** skips matching languages and reuses cached results. **Show translations** can temporarily show originals; reopening the page defaults to cached translations again.
 
 Subagents use the root session's workspace rules. Changes do not require a new conversation, but cannot retract content already loaded into the model context. Ordinary file and terminal tools continue to follow DSH's own permissions.
 

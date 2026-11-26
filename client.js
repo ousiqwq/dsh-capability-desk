@@ -2,10 +2,65 @@ window.__ModuleLoader__.load({
   id: 'dsh-plugin-workspace-capabilities',
   factory: require => {
     const React = require('react'), h = React.createElement;
-    const { Button, Menu, Input, Switch, SegmentedTabs, Tooltip, Toast, IconWarningOutlineRegular, IconChevronDownOutlineRegular } = require('@deepseek-ai/dsh-client-ui-primitives');
+    const { Button, Menu, Input, Switch, SegmentedTabs, Tooltip, Toast, Modal, IconSettingsOutlineRegular, IconWarningOutlineRegular, IconChevronDownOutlineRegular } = require('@deepseek-ai/dsh-client-ui-primitives');
     /* i18n:start */
 const NS="capabilityDesk";
 const zh={
+  "设置列表显示、默认启用规则、扫描来源与翻译。": "设置列表显示、默认启用规则、扫描来源与翻译。",
+  "Skill 与 MCP 设置": "Skill 与 MCP 设置",
+  "关闭": "关闭",
+  "完成": "完成",
+  "设置分类": "设置分类",
+  "常规": "常规",
+  "列表显示": "列表显示",
+  "记住列表展开状态": "记住列表展开状态",
+  "下次打开文件夹时": "下次打开文件夹时",
+  "关闭记忆后生效。": "关闭记忆后生效。",
+  "全部展开": "全部展开",
+  "全部收起": "全部收起",
+  "选择条目": "选择条目",
+  "已保存。": "已保存。",
+  "顶层": "顶层",
+  "管理 {p0}": "管理 {p0}",
+  "启用文件夹 {p0}": "启用文件夹 {p0}",
+  "新建文件夹": "新建文件夹",
+  "编辑文件夹": "编辑文件夹",
+  "移动到…": "移动到…",
+  "解散文件夹": "解散文件夹",
+  "全部": "全部",
+  "显示方式": "显示方式",
+  "文件夹": "文件夹",
+  "平铺卡片": "平铺卡片",
+  "新建子文件夹": "新建子文件夹",
+  "继承全局开关": "继承全局开关",
+  "名称": "名称",
+  "描述（选填）": "描述（选填）",
+  "目标文件夹": "目标文件夹",
+  "其中的条目和子文件夹会移至上一级。": "其中的条目和子文件夹会移至上一级。",
+  "取消": "取消",
+  "创建": "创建",
+  "解散": "解散",
+  "保存": "保存",
+  "已随文件夹「{p0}」停用": "已随文件夹「{p0}」停用",
+  "设置默认启用规则、扫描来源与翻译。": "设置默认启用规则、扫描来源与翻译。",
+  "设置": "设置",
+  "返回 Skill 与 MCP": "返回 Skill 与 MCP",
+  "默认启用规则": "默认启用规则",
+  "适用于继承全局默认值的条目。": "适用于继承全局默认值的条目。",
+  "来源扫描": "来源扫描",
+  "翻译": "翻译",
+  "单项翻译": "单项翻译",
+  "请填写有效的文件夹名称。": "请填写有效的文件夹名称。",
+  "文件夹描述过长。": "文件夹描述过长。",
+  "无效的文件夹结构。": "无效的文件夹结构。",
+  "无效的文件夹条目。": "无效的文件夹条目。",
+  "不能将文件夹移入自身或其子文件夹。": "不能将文件夹移入自身或其子文件夹。",
+  "目标文件夹不存在。": "目标文件夹不存在。",
+  "此处已有同名文件夹。": "此处已有同名文件夹。",
+  "文件夹不存在。": "文件夹不存在。",
+  "无效的文件夹开关。": "无效的文件夹开关。",
+  "目标位置已改变。": "目标位置已改变。",
+  "上一级已有同名文件夹，请先重命名。": "上一级已有同名文件夹，请先重命名。",
   "旧 Office 格式的权限不同。请选择统一的 Office 规则。": "旧 Office 格式的权限不同。请选择统一的 Office 规则。",
   "翻译任务队列已满，请稍后重试。": "翻译任务队列已满，请稍后重试。",
   "翻译任务已过期，请重试。": "翻译任务已过期，请重试。",
@@ -145,6 +200,61 @@ const zh={
   "策略文件无法读取，Skill 和 MCP 已暂停。请恢复 policy.json 备份后重启服务。": "策略文件无法读取，Skill 和 MCP 已暂停。请恢复 policy.json 备份后重启服务。"
 };
 const en={
+  "设置列表显示、默认启用规则、扫描来源与翻译。": "Configure the list, defaults, discovery sources and translations.",
+  "Skill 与 MCP 设置": "Skill & MCP settings",
+  "关闭": "Close",
+  "完成": "Done",
+  "设置分类": "Settings categories",
+  "常规": "General",
+  "列表显示": "List display",
+  "记住列表展开状态": "Remember list expansion",
+  "下次打开文件夹时": "When reopening folders",
+  "关闭记忆后生效。": "Applies when remembering is off.",
+  "全部展开": "Expand all",
+  "全部收起": "Collapse all",
+  "选择条目": "Choose an item",
+  "已保存。": "Saved.",
+  "顶层": "Top level",
+  "管理 {p0}": "Manage {p0}",
+  "启用文件夹 {p0}": "Enable folder {p0}",
+  "新建文件夹": "New folder",
+  "编辑文件夹": "Edit folder",
+  "移动到…": "Move to…",
+  "解散文件夹": "Dissolve folder",
+  "全部": "All",
+  "显示方式": "View",
+  "文件夹": "Folders",
+  "平铺卡片": "Cards",
+  "新建子文件夹": "New subfolder",
+  "继承全局开关": "Inherit global setting",
+  "名称": "Name",
+  "描述（选填）": "Description (optional)",
+  "目标文件夹": "Destination",
+  "其中的条目和子文件夹会移至上一级。": "Items and subfolders will move up one level.",
+  "取消": "Cancel",
+  "创建": "Create",
+  "解散": "Dissolve",
+  "保存": "Save",
+  "已随文件夹「{p0}」停用": "Disabled by folder “{p0}”",
+  "设置默认启用规则、扫描来源与翻译。": "Configure defaults, discovery sources and translations.",
+  "设置": "Settings",
+  "返回 Skill 与 MCP": "Back to Skills & MCP",
+  "默认启用规则": "Default availability",
+  "适用于继承全局默认值的条目。": "Applies to items that inherit global defaults.",
+  "来源扫描": "Discovery sources",
+  "翻译": "Translations",
+  "单项翻译": "Individual translation",
+  "请填写有效的文件夹名称。": "Enter a valid folder name.",
+  "文件夹描述过长。": "The folder description is too long.",
+  "无效的文件夹结构。": "Invalid folder hierarchy.",
+  "无效的文件夹条目。": "Invalid library entry.",
+  "不能将文件夹移入自身或其子文件夹。": "A folder cannot be moved into itself or one of its descendants.",
+  "目标文件夹不存在。": "The destination folder no longer exists.",
+  "此处已有同名文件夹。": "A folder with this name already exists here.",
+  "文件夹不存在。": "Folder no longer exists.",
+  "无效的文件夹开关。": "Invalid folder setting.",
+  "目标位置已改变。": "The destination has changed.",
+  "上一级已有同名文件夹，请先重命名。": "Rename the conflicting folder in the parent folder first.",
   "旧 Office 格式的权限不同。请选择统一的 Office 规则。": "The former Office formats have different permissions. Choose one rule for Office.",
   "翻译任务队列已满，请稍后重试。": "The translation queue is full. Try again later.",
   "翻译任务已过期，请重试。": "The translation task has expired. Retry.",
@@ -311,7 +421,7 @@ function installLocale(ctx) {
 .wc-page *{box-sizing:border-box}.wc-page h2{font-size:18px;margin:0}.wc-page p{margin:0}.wc-muted{color:var(--dsw-alias-label-secondary);font-size:12px;overflow-wrap:anywhere}
 .wc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}.wc-row>.wc-grow{flex:1;min-width:0}
 .wc-scope-controls,.wc-language-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
-.wc-field,.wc-scope-field{display:flex;flex-direction:column;gap:6px;min-width:0}.wc-input{width:100%;min-width:0}.wc-language-input{height:36px}
+.wc-field,.wc-scope-field{display:flex;flex-direction:column;gap:6px;min-width:0}.wc-input{width:100%;min-width:0}.wc-language-input{box-sizing:border-box;height:36px}.wc-language-input input{min-width:0;box-sizing:border-box}
 .wc-scope-menu{width:100%;min-width:0}
 .wc-page :is(.wc-scope-trigger,.wc-rule-trigger){width:100%;min-width:0;justify-content:space-between;gap:8px;text-align:left}
 .wc-scope-name,.wc-rule-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -328,6 +438,35 @@ function installLocale(ctx) {
 .wc-toggle{display:flex;align-items:center;gap:8px;min-width:0}.wc-toggle>button{flex:none}.wc-toggle>span{min-width:0;overflow-wrap:anywhere}
 @container(max-width:420px){.wc-rule{width:100%}.wc-card{padding:11px}}
 .wc-page{container-type:inline-size}
+.wc-section,.wc-preferences section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.wc-settings-link,.wc-library-bar,.wc-flat-head,.wc-dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wc-library-bar{flex-wrap:wrap}.wc-preferences h3{font-size:14px;margin:0}.wc-preferences section{gap:6px}
+.wc-preferences .wc-toggle{justify-content:space-between}.wc-preferences .wc-toggle>button{order:1}.wc-defaults>.wc-toggle+.wc-toggle{padding-top:9px;border-top:1px solid var(--dsw-alias-border-l2)}
+.wc-translation-picker{padding-top:8px;align-items:end}
+.wc-modes{display:inline-flex;gap:2px;background:var(--dsw-alias-interactive-bg-hover);padding:2px;border-radius:var(--dsw-radius-md)}.wc-modes button[aria-pressed=true]{background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2)}
+.wc-library-list{min-height:54px;min-width:0;padding-bottom:8px}.wc-branch+.wc-branch{margin-top:3px}.wc-library-row{display:flex;align-items:center;min-width:0;gap:5px;padding:2px 4px;border-radius:var(--dsw-radius-md)}
+.wc-library-row:hover,.wc-library-row:focus-within{background:var(--dsw-alias-interactive-bg-hover)}.wc-lead{flex:1;min-width:0;display:flex;align-items:center;gap:7px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:5px 0}
+.wc-lead>svg,.wc-chevron{flex:none;color:var(--dsw-alias-label-secondary)}.wc-chevron{display:inline-flex;transform:rotate(-90deg)}.wc-chevron[data-open=true]{transform:none}
+.wc-lead-text{display:flex;flex-direction:column;overflow-wrap:anywhere;line-height:1.45}.wc-lead-text small,.wc-flat-head{font-size:12px;color:var(--dsw-alias-label-secondary)}.wc-library-row[data-node^="folder:"] .wc-lead-text>span{font-weight:600}
+.wc-children{margin-inline-start:10px;padding-inline-start:10px;border-inline-start:1px solid var(--dsw-alias-border-l2)}.wc-children:empty{display:none}.wc-branch>.wc-card{margin:4px 0 8px 16px}
+.wc-more{flex:none}.wc-flat+.wc-flat{margin-top:12px}.wc-flat-head{padding:0 4px}
+.wc-library-list [data-drop=before]{box-shadow:inset 0 2px var(--dsw-alias-state-business-primary)}.wc-library-list [data-drop=after]{box-shadow:inset 0 -2px var(--dsw-alias-state-business-primary)}
+.wc-page [data-drop=inside]{outline:1px dashed var(--dsw-alias-state-business-primary);outline-offset:-1px}
+.wc-folder-menu,.wc-folder-dialog{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2,Canvas);border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);font:inherit}
+.wc-folder-menu{position:fixed;inset:auto;margin:0;padding:4px;box-shadow:0 6px 24px #0003}.wc-folder-menu:popover-open{display:grid}.wc-folder-menu button{justify-content:flex-start}
+.wc-folder-dialog{margin:auto;width:min(360px,calc(100% - 24px));max-height:90dvh;padding:18px}.wc-folder-dialog::backdrop{background:#0005}
+.wc-folder-dialog form,.wc-folder-dialog label{display:grid;gap:7px}.wc-folder-dialog form{gap:12px}.wc-dialog-actions{justify-content:flex-end}
+/* The host Modal portals this panel outside the settings page. */
+.wc-preferences-dialog[role="dialog"]{width:680px;max-width:100%;height:620px;max-height:100%;min-height:0;overflow:hidden}
+.wc-preferences-content{display:flex;flex-direction:column;flex:1;gap:14px;min-width:0;min-height:0;overflow:hidden}
+.wc-preferences-content>:has(>.wc-preferences){flex:1;min-height:0;gap:12px;overflow:hidden}
+.wc-preferences{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto;font-size:13px;line-height:1.6}
+.wc-preferences :is(h3,p){margin:0}.wc-preferences section{flex:none}.wc-preferences summary{cursor:pointer}
+.wc-preferences-footer{display:flex;justify-content:flex-end}
+.wc-start-setting{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--dsw-alias-border-l2);padding-top:9px}
+.wc-start-setting small{display:block}
+.wc-preferences select,.wc-folder-dialog :is(textarea,select){width:100%;min-width:0;padding:7px 9px;color:inherit;font:inherit;background:var(--dsw-alias-bg-layer-2,Canvas);border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md)}.wc-folder-dialog textarea{resize:vertical}
+
 `;
     const statusLabels = { get connected(){return tr("已连接");}, get 'connected-no-tools'(){return tr("已连接／暂无工具");}, get connecting(){return tr("连接中");}, get error(){return tr("连接失败，请检查源配置或重新启用");}, get disconnected(){return tr("未连接");}, get native(){return tr("DSH 原生连接");}, get configured(){return tr("原生配置／未发现工具");} };
     async function request(path, value, signal) {
@@ -404,10 +543,223 @@ function installLocale(ctx) {
         if (id) fetch(BASE + '/translation/cancel', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => {});
       }
     }
+    const treeStorageKey = 'capabilityDesk.libraryExpansion';
+    const newTree = (expanded = true) => ({expanded, exceptions: [], detail: ''});
+    function readTreeSettings() {
+      let stored;
+      try { stored = JSON.parse(localStorage.getItem(treeStorageKey)); } catch {}
+      const remember = stored?.remember === true, startExpanded = stored?.startExpanded === true;
+      const saved = remember && stored?.tree;
+      const tree = saved && typeof saved.expanded === 'boolean' && Array.isArray(saved.exceptions)
+        ? {expanded:saved.expanded, exceptions:saved.exceptions.filter(id => typeof id === 'string' && id.startsWith('folder:')),
+            detail:typeof saved.detail === 'string' ? saved.detail : ''}
+        : newTree(startExpanded);
+      return {remember, startExpanded, tree};
+    }
+    function useLibraryExpansion() {
+      const [state, setState] = React.useState(readTreeSettings);
+      const current = React.useRef(state);
+      function adopt(next) { current.current = next; setState(next); }
+      function change(patch) {
+        const next = {...current.current, ...patch};
+        adopt(next);
+        if (!next.remember && patch.tree) return;
+        const {remember, startExpanded, tree} = next;
+        try { localStorage.setItem(treeStorageKey, JSON.stringify({remember, startExpanded, tree:remember ? tree : undefined})); } catch {}
+      }
+      React.useEffect(() => {
+        function sync(event) {
+          if (event.key !== treeStorageKey && event.key !== null) return;
+          const next = readTreeSettings();
+          adopt(next.remember ? next : {...next, tree:current.current.tree});
+        }
+        window.addEventListener('storage', sync);
+        return () => window.removeEventListener('storage', sync);
+      }, []);
+      return {...state, change, changeTree:modify => change({tree:modify(current.current.tree)})};
+    }
+    function Library({view, workspace, tab, setTab, search, setSearch, entries, mode, setMode, renderItem, action, busy, panelId, tabId, error, expansion}) {
+      const [searchTree, setSearchTree] = React.useState(() => newTree());
+      const [menu, setMenu] = React.useState(null), [edit, setEdit] = React.useState(null), [drop, setDrop] = React.useState(null);
+      const menuRef=React.useRef(null), dialogRef=React.useRef(null), dragging=React.useRef(''), hover=React.useRef({}), opener=React.useRef(null);
+      const folders=new Map(), groups=new Map(), parents=new Map();
+      function add(parent,id) {
+        if (!groups.has(parent)) groups.set(parent,[]);
+        groups.get(parent).push(id); parents.set(id,parent);
+      }
+      for (const node of view.library ?? []) {
+        if (node.id.startsWith('folder:')) folders.set(node.id,node);
+        add(node.parent,node.id);
+      }
+      const leaves=new Map(entries.map(entry=>[entry.id,entry]));
+      for (const id of leaves.keys()) if (!parents.has(id)) add('',id);
+      function path(id) {
+        const chain=[];
+        for (let p=parents.get(id); p; p=parents.get(p)) chain.unshift(p);
+        return chain;
+      }
+      const crumbs=ids=>ids.map(id=>folders.get(id).name).join(' › ')||tr("顶层");
+      const query=search.trim().toLowerCase();
+      React.useEffect(() => { setSearchTree(newTree()); }, [query]);
+      const tree = query ? searchTree : expansion.tree;
+      const changeTree = query ? setSearchTree : expansion.changeTree;
+      const exceptions = new Set(tree.exceptions);
+      const folderOpen = id => tree.expanded !== exceptions.has(id);
+      function showFolder(id, open) {
+        if (!id || folderOpen(id) === open) return;
+        changeTree(previous => {
+          const next = new Set(previous.exceptions);
+          if (open === previous.expanded) next.delete(id); else next.add(id);
+          return {...previous, exceptions:[...next]};
+        });
+      }
+      const visible=new Set(), flat=[];
+      function visit(id,ancestorsMatch) {
+        const folder=folders.get(id);
+        if (!folder) {
+          const row=leaves.get(id);
+          if (!row || (tab!=='all' && row.kind!==tab) || (!ancestorsMatch && !row.match)) return;
+          visible.add(id);flat.push(row);return;
+        }
+        const match=ancestorsMatch || (query && [folder.name,folder.description].some(s=>s.toLowerCase().includes(query)));
+        for (const child of groups.get(id)??[]) visit(child,match);
+        if ((groups.get(id)??[]).some(key=>visible.has(key)) || (tab==='all' && (!query||match))) visible.add(id);
+      }
+      for (const id of groups.get('')??[]) visit(id,false);
+      const control=(label,onClick,props={})=>h(Button,{type:'button',variant:'ghost',disabled:busy,onClick,...props},label);
+      const folderOn=id=>view.folderRules?.[id]??view.globalFolderRules?.[id]??true;
+      const cancelHover=()=>{clearTimeout(hover.current.timer);hover.current={};};
+      React.useEffect(()=>cancelHover,[]);
+      React.useEffect(()=>{setEdit(null);setMenu(null);setDrop(null);cancelHover();},[workspace]);
+      React.useLayoutEffect(()=>{
+        if(!menu)return;
+        const el=menuRef.current;
+        el.showPopover();
+        const box=el.getBoundingClientRect();
+        el.style.left=Math.max(4,Math.min(menu.x,window.innerWidth-box.width-4))+'px';
+        el.style.top=Math.max(4,Math.min(menu.y,window.innerHeight-box.height-4))+'px';
+        el.querySelector('button')?.focus({preventScroll:true});
+        const dismiss=()=>setMenu(null);
+        const away=e=>{if(!el.contains(e.target))dismiss();};
+        document.addEventListener('pointerdown',away,true);window.addEventListener('resize',dismiss);
+        return ()=>{document.removeEventListener('pointerdown',away,true);window.removeEventListener('resize',dismiss);};
+      },[menu]);
+      const editing=!!edit;
+      React.useLayoutEffect(()=>{if(editing)dialogRef.current?.showModal();},[editing]);
+      function openMenu(e,id='') {
+        e.preventDefault();e.stopPropagation();opener.current=e.currentTarget;
+        const box=e.currentTarget.getBoundingClientRect();
+        setMenu({id,x:e.type==='contextmenu'?e.clientX:box.left,y:e.type==='contextmenu'?e.clientY:box.bottom});
+      }
+      function editor(operation,id='') {
+        const folder=folders.get(id), parent=operation==='create'?(folder?id:parents.get(id)||''):parents.get(id)||'';
+        setMenu(null);setEdit({operation,id,parent,name:operation==='edit'?folder.name:'',description:operation==='edit'?folder.description:''});
+      }
+      async function submit(e) {
+        e.preventDefault();
+        if (await action({action:'library',...edit})) {
+          if(edit.operation==='create'){setMode('tree');setTab('all');setSearch('');}
+          showFolder(edit.parent, true);setEdit(null);
+        }
+      }
+      function dropAt(e,id) {
+        const rect=e.currentTarget.getBoundingClientRect(),portion=(e.clientY-rect.top)/Math.max(1,rect.height);
+        if(!id || (folders.has(id) && portion>.22 && portion<.78))return {parent:id,place:'inside',target:id};
+        return {parent:parents.get(id)||'',anchor:id,after:portion>=.5,place:portion>=.5?'after':'before',target:id};
+      }
+      function valid(id,d) {return id && id!==d.target && ![d.parent,...path(d.parent)].includes(id);}
+      function dragProps(id) {
+        return {
+          draggable:!!id&&!busy,'data-drop':drop?.target===id?drop.place:undefined,
+          onDragStart:e=>{
+            if(!id)return;
+            e.stopPropagation();dragging.current=id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',id);
+          },
+          onDragOver:e=>{
+            if(!dragging.current)return;
+            e.stopPropagation();const d=dropAt(e,id);
+            if(!valid(dragging.current,d)){setDrop(null);cancelHover();return;}
+            e.preventDefault();e.dataTransfer.dropEffect='move';setDrop(old=>old?.target===id&&old.place===d.place?old:d);
+            if(d.place==='inside'&&id&&!folderOpen(id)) {
+              if(hover.current.id!==id){cancelHover();hover.current={id,timer:setTimeout(()=>showFolder(id,true),550)};}
+            }else cancelHover();
+          },
+          onDragLeave:e=>{if(!e.currentTarget.contains(e.relatedTarget instanceof Node?e.relatedTarget:null)){cancelHover();setDrop(old=>old?.target===id?null:old);}},
+          onDrop:async e=>{
+            if(!dragging.current)return;
+            e.preventDefault();e.stopPropagation();const d=dropAt(e,id),source=dragging.current;
+            dragging.current='';setDrop(null);cancelHover();
+            if(valid(source,d) && await action({action:'library',operation:'move',id:source,parent:d.parent,anchor:d.anchor,after:d.after})){
+              showFolder(d.parent,true);
+            }
+          },
+          onDragEnd:()=>{dragging.current='';cancelHover();setDrop(null);}
+        };
+      }
+      function more(id){return control('⋯',e=>openMenu(e,id),{className:'wc-more','aria-label':tr("管理 {p0}",{p0:folders.get(id)?.name??leaves.get(id)?.item.name}),'aria-haspopup':'menu'});}
+      function branch(id) {
+        if(!visible.has(id))return null;
+        const folder=folders.get(id), leaf=leaves.get(id);
+        const expanded = folder ? folderOpen(id) : tree.detail === id;
+        function reveal() {
+          if (folder) showFolder(id, !expanded);
+          else changeTree(previous => ({...previous, detail:previous.detail === id ? '' : id}));
+        }
+        return h('div',{key:id,className:'wc-branch'},h('div',{className:'wc-library-row','data-node':id,...dragProps(id),onContextMenu:e=>openMenu(e,id)},
+          h('button',{type:'button',className:'wc-lead','aria-expanded':expanded,onClick:reveal},
+            h('span',{className:'wc-chevron','data-open':expanded},h(IconChevronDownOutlineRegular,{size:12})),
+            libraryIcon(folder?'folder':leaf.kind),h('span',{className:'wc-lead-text'},h('span',null,folder?.name??leaf.item.name),folder?.description&&h('small',null,folder.description))),
+          folder&&h(Switch,{label:tr("启用文件夹 {p0}",{p0:folder.name}),checked:folderOn(id),disabled:busy,onChange:value=>action({action:'library',operation:'gate',id,value})}),more(id)),
+          expanded&&(folder?h('div',{className:'wc-children'},(groups.get(id)??[]).map(branch)):renderItem(leaf)));
+      }
+      const name=id=>folders.get(id)?.name??leaves.get(id)?.item.name??'';
+      const editTitles={create:tr("新建文件夹"),edit:tr("编辑文件夹"),move:tr("移动到…"),dissolve:tr("解散文件夹")};
+      const menuButton=(title,fn)=>control(title,fn,{role:'menuitem'});
+      const folderMenu=folders.has(menu?.id);
+      return h(React.Fragment,null,
+        h('div',{className:'wc-library-bar'},h(SegmentedTabs,{label:tr("能力类型"),value:tab,size:'sm',onChange:setTab,items:[['all',tr("全部"),entries.length],['skills','Skills',view.skills.length],['mcp','MCP',view.mcp.length]].map(([value,label,count])=>({value,label:label+' ('+count+')',id:tabId+'-'+value,panelId}))}),
+          h('div',{role:'group','aria-label':tr("显示方式"),className:'wc-modes'},...['tree','flat'].map(value=>control(value==='tree'?tr("文件夹"):tr("平铺卡片"),()=>setMode(value),{key:value,'aria-pressed':mode===value})))),
+        h('div',{className:'wc-row'},h(Input,{className:'wc-input wc-grow',type:'search','aria-label':tr("搜索能力"),placeholder:tr("搜索名称、说明或来源路径"),value:search,onChange:e=>setSearch(e.target.value)}),
+          control(tr("新建文件夹"),()=>editor('create'),{variant:'outline'})),
+        h('div',{id:panelId,role:'tabpanel','aria-labelledby':tabId+'-'+tab,className:'wc-library-list',onContextMenu:e=>openMenu(e),...dragProps('')},
+          mode==='tree'?(groups.get('')??[]).map(branch):flat.map(row=>h('div',{key:row.id,className:'wc-flat','data-node':row.id,...dragProps(row.id),onContextMenu:e=>openMenu(e,row.id)},h('div',{className:'wc-flat-head'},h('span',null,(row.kind==='mcp'?'MCP':'Skill')+' · '+crumbs(path(row.id))),more(row.id)),renderItem(row))),
+          !(mode==='tree'?visible.size:flat.length)&&h('p',{className:'wc-muted'},tr("没有匹配的能力。"))),
+        menu&&h('div',{ref:menuRef,popover:'manual',role:'menu',className:'wc-folder-menu',onKeyDown:e=>{if(e.key==='Escape'){setMenu(null);opener.current?.focus?.();}if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();const buttons=[...menuRef.current.querySelectorAll('button')];buttons[(buttons.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length]?.focus();}},onBlur:e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))setMenu(null);}},
+          menuButton(folderMenu?tr("新建子文件夹"):tr("新建文件夹"),()=>editor('create',menu.id)),
+          folderMenu&&menuButton(editTitles.edit,()=>editor('edit',menu.id)),
+          menu.id&&menuButton(editTitles.move,()=>editor('move',menu.id)),
+          folderMenu&&menuButton(workspace?tr("继承全局开关"):tr("使用默认"),()=>{setMenu(null);action({action:'library',operation:'gate',id:menu.id,value:null});}),
+          folderMenu&&menuButton(editTitles.dissolve,()=>editor('dissolve',menu.id))),
+        edit&&h('dialog',{ref:dialogRef,className:'wc-folder-dialog','aria-label':editTitles[edit.operation],onCancel:()=>setEdit(null)},h('form',{onSubmit:submit},
+          h('strong',null,editTitles[edit.operation]),h('span',{className:'wc-muted'},edit.operation==='create'?crumbs(edit.parent?[...path(edit.parent),edit.parent]:[]):name(edit.id)),
+          ['edit','create'].includes(edit.operation)&&h(React.Fragment,null,h('label',null,tr("名称"),h(Input,{autoFocus:true,required:true,maxLength:128,value:edit.name,onChange:e=>setEdit({...edit,name:e.target.value})})),h('label',null,tr("描述（选填）"),h('textarea',{rows:2,maxLength:1024,value:edit.description,onChange:e=>setEdit({...edit,description:e.target.value})}))),
+          edit.operation==='move'&&h('label',null,tr("目标文件夹"),h('select',{value:edit.parent,onChange:e=>setEdit({...edit,parent:e.target.value})},h('option',{value:''},tr("顶层")),...[...folders].filter(([id])=>id!==edit.id&&!path(id).includes(edit.id)).map(([id])=>h('option',{key:id,value:id},crumbs([...path(id),id]))))),
+          edit.operation==='dissolve'&&h('p',null,tr("其中的条目和子文件夹会移至上一级。")),
+          error&&h('p',{className:'wc-error',role:'alert'},messageText(error)),
+          h('div',{className:'wc-dialog-actions'},control(tr("取消"),()=>setEdit(null)),h(Button,{type:'submit',variant:'primary',disabled:busy||(['create','edit'].includes(edit.operation)&&!edit.name.trim())},edit.operation==='create'?tr("创建"):edit.operation==='dissolve'?tr("解散"):tr("保存"))))));
+    }
+    function libraryIcon(kind){
+      const paths={folder:'M2 7V5a1 1 0 0 1 1-1h6l2 3h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z',skills:'M12 5v15M12 5Q8 2 2 4v14q6-2 10 2 4-4 10-2V4q-6-2-10 1',mcp:'M8 2v5m8-5v5M5 7h14v4a7 7 0 0 1-14 0zM12 18v4'};
+      return h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:paths[kind]}));
+    }
     function CapabilitySettings({ getModelContext, modelContextKey, modelFallback, registeredWorkspaces, languageTarget, saveLanguageTarget, uiLocale }) {
       const [workspace, setWorkspace] = React.useState(''), [view, setView] = React.useState(null);
-      const [tab, setTab] = React.useState('skills'), [search, setSearch] = React.useState(''), [error, setError] = React.useState('');
+      const [tab, setTab] = React.useState('all'), [search, setSearch] = React.useState(''), [error, setError] = React.useState('');
       const [operating, setBusy] = React.useState(false), [loading, setLoading] = React.useState(true), [message, setMessage] = React.useState(''), [path, setPath] = React.useState('');
+      const [settingsTab, setSettingsTab] = React.useState(null), [translationKey, setTranslationKey] = React.useState('');
+      const [mode, changeMode] = React.useState(() => {
+        try { return localStorage.getItem('capabilityDesk.libraryView') === 'flat' ? 'flat' : 'tree'; } catch { return 'tree'; }
+      });
+      function setMode(value) {
+        changeMode(value);
+        try { localStorage.setItem('capabilityDesk.libraryView', value); } catch {}
+      }
+      const expansion = useLibraryExpansion();
+      const settingsButton = React.useRef(null);
+      function closeSettings() {
+        setSettingsTab(null);
+        requestAnimationFrame(() => settingsButton.current?.focus({preventScroll:true}));
+      }
       const busy=operating||loading;
       const [progress, setProgress] = React.useState(''), [showTranslation, setShowTranslation] = React.useState(true);
       const translating = React.useRef(null), mutation = React.useRef(0);
@@ -439,17 +791,34 @@ function installLocale(ctx) {
         const current = epoch.current; ++mutation.current; locked.current = true; setBusy(true); setError(''); setMessage('');
         try {
           const data = await request('/action', { workspace, revision: revision.current, ...getTranslationContext(), ...value });
-          if (epoch.current === current) { revision.current = data.revision; setView(data); setMessage(value.action === 'refresh' ? tr("发现列表已刷新。") : tr("已保存，当前及后续 Agent 调用即时使用新规则。")); }
+          if (epoch.current === current) { revision.current = data.revision; setView(data); setMessage(value.action === 'refresh' ? tr("发现列表已刷新。") : value.action === 'library' ? tr("已保存。") : tr("已保存，当前及后续 Agent 调用即时使用新规则。")); }
+          if (epoch.current !== current) return false;
           if (value.action === 'workspace') { setPath(''); setWorkspace(data.workspace); }
+          return true;
         } catch (cause) { if (epoch.current === current) setError(cause.message); }
-        finally { locked.current = false; setBusy(false); }
+        finally { if (epoch.current === current) { locked.current = false; setBusy(false); } }
       }
       const button = (text, onClick, options = {}) => h(Button, { variant: 'outline', onClick, disabled: busy, ...options }, text);
       const tabId=React.useId(),panelId='wc-panel-'+tabId;
+      const settingsId = React.useId(), settingsPanel = settingsId + '-panel';
       const workspaceOptions = new Map((view?.workspaces ?? []).map(item => [item.path, item]));
       // The sidebar's live store wins over older HTTP responses, including polling in flight.
       for (const item of registeredWorkspaces) if (item.title) workspaceOptions.set(item.path, item);
-      const items = (view?.[tab] ?? []).filter(item => [item.name, item.description, item.path, item.source, item.workspace, item.translation?.title, item.translation?.description].filter(Boolean).join(' ').toLowerCase().includes(search.toLowerCase()));
+      const query = search.trim().toLowerCase();
+      const nodes = new Map((view?.library ?? []).map(node => [node.id, node]));
+      const entries = ['skills','mcp'].flatMap(kind => (view?.[kind] ?? []).map(item => {
+        const id = kind === 'skills' ? 'skill:' + item.name : 'mcp:' + item.id;
+        const fields = [item.name, item.description, item.path, item.source, item.workspace, item.translation?.title, item.translation?.description];
+        for (let parent = nodes.get(id)?.parent; parent; parent = nodes.get(parent)?.parent) {
+          const folder = nodes.get(parent);
+          fields.push(folder.name, folder.description);
+        }
+        return { id, kind, item, match: fields.filter(Boolean).some(text => text.toLowerCase().includes(query)) };
+      }));
+      const translationItems = entries.filter(row => row.match && (tab === 'all' || tab === row.kind)).flatMap(({id,item}) => [
+        { key:id, item, name:item.name }, ...(item.toolDetails ?? []).map(tool => ({key:'tool:' + tool.name, item:tool, name:item.name + ' › ' + tool.name}))
+      ]);
+      const selectedTranslation = translationItems.find(row => row.key === translationKey) ?? translationItems[0];
       function translate(keys, { force = false, clear = false } = {}) {
         const pool = translating.current;
         if (locked.current || busy || !keys.length || !pool || pool.cancelled) return;
@@ -524,20 +893,21 @@ function installLocale(ctx) {
             h('details', { className: 'wc-source' }, h('summary', null, tr("查看原文")), h('p', { className: 'wc-description' }, item.description))) : item.description && h('p', { className: 'wc-description' }, item.description),
           item.translation?.status === 'same_language' && h('p', { className:'wc-muted' }, tr("已是目标语言")));
       }
-      function renderItem(item) {
-        const isMcp = tab === 'mcp', key = isMcp ? item.id : item.name;
+      function renderItem({item,kind}) {
+        const isMcp = kind === 'mcp', key = isMcp ? item.id : item.name;
         const foreign = isMcp && item.workspace && workspace !== item.workspace;
-        const select=h(RuleSelect,{label:item.name+tr(" 规则"),value:item.rule===null?'inherit':String(item.rule),disabled:busy||!!view.error||!!foreign,options:[{id:'inherit',label:workspace?tr("继承全局"):tr("使用默认")},{id:'true',label:tr("启用")},{id:'false',label:tr("禁用")}],onChange:value=>action({action:'rule',kind:tab,key,value:value==='inherit'?null:value==='true'})});
+        const select=h(RuleSelect,{label:item.name+tr(" 规则"),value:item.rule===null?'inherit':String(item.rule),disabled:busy||!!view.error||!!foreign,options:[{id:'inherit',label:workspace?tr("继承全局"):tr("使用默认")},{id:'true',label:tr("启用")},{id:'false',label:tr("禁用")}],onChange:value=>action({action:'rule',kind,key,value:value==='inherit'?null:value==='true'})});
         return h('article', { className: 'wc-card', key, 'data-capability': key },
           h('div', { className: 'wc-row' }, h('strong', { className: 'wc-name' }, item.name),
             h('span', { className: 'wc-badge ' + (item.enabled ? 'wc-on' : 'wc-off') }, item.enabled ? tr("可用") : isMcp && item.requested && !item.approved ? tr("待批准") : tr("已禁用")), select),
           description(item, (isMcp ? 'mcp:' : 'skill:') + key),
+          item.blockedBy && h('p', { className: 'wc-muted' }, tr("已随文件夹「{p0}」停用", { p0: item.blockedBy })),
           item.mixedOfficeRules && h('p', { className: 'wc-muted' }, tr("旧 Office 格式的权限不同。请选择统一的 Office 规则。")),
           isMcp && h(React.Fragment, null,
             item.workspace && h('p', { className: 'wc-source' }, tr("所属工作区：") + item.workspace),
             h('p', { className: 'wc-muted' }, item.transport + ' · ' + item.launch),
             h('p', { className: 'wc-muted' }, statusLabels[item.status] + ' · ' + item.tools + tr(" 个工具")),
-            item.toolDetails?.length > 0 && h('details', null, h('summary', null, tr("工具说明 (") + item.toolDetails.length + ')'), h('div', { className: 'wc-tools' }, ...item.toolDetails.map(tool => h('div', { className: 'wc-tool', key: tool.name }, h('p', { className: 'wc-name' }, tool.name), description(tool, 'tool:' + tool.name), translationActions(tool, 'tool:' + tool.name))))),
+            item.toolDetails?.length > 0 && h('details', null, h('summary', null, tr("工具说明 (") + item.toolDetails.length + ')'), h('div', { className: 'wc-tools' }, ...item.toolDetails.map(tool => h('div', { className: 'wc-tool', key: tool.name }, h('p', { className: 'wc-name' }, tool.name), description(tool, 'tool:' + tool.name))))),
             item.envNames?.length > 0 && h('p', { className: 'wc-source' }, tr("环境变量名称：") + item.envNames.join('、')),
             item.problem && h('p', { className: 'wc-error' }, item.problem),
             foreign && h('p', { className: 'wc-muted' }, tr("切换到该来源工作区后可设置。")),
@@ -545,26 +915,51 @@ function installLocale(ctx) {
             item.approved && !item.native && h('p', { className: 'wc-source' }, tr("此配置已批准；修改源配置后需要重新批准。"))),
           workspace && h('p', { className: 'wc-source' }, tr("全局：") + (item.global ? tr("启用") : tr("禁用")) + (item.rule === null ? tr(" · 当前继承全局") : tr(" · 当前使用工作区规则"))),
           h('div', { className:'wc-item-footer' },
-            h('p', { className:'wc-source wc-item-path' }, tr("来源：") + (item.path || item.source) + (!isMcp ? ' · ' + item.provider : '')),
-            translationActions(item, (isMcp ? 'mcp:' : 'skill:') + key)));
+            h('p', { className:'wc-source wc-item-path' }, tr("来源：") + (item.path || item.source) + (!isMcp ? ' · ' + item.provider : ''))));
       }
-      return h('section', { className: 'wc-page' },
-        h('h2', null, tr("Skill 与 MCP")),
-        h('p', { className: 'wc-muted' }, tr("这里的全局与工作区规则仅作用于 DeepSeek Harness。默认只发现 DSH 自身的 Skill 和 MCP；其他应用来源可以单独开启。")),
-        view && h('div', { className: 'wc-card' },
-          h(Toggle,{label:tr("扫描其他应用的 Skill / MCP（全局）"),checked:view.discovery.includeExternal,disabled:busy||!!view.error,onChange:value=>action({action:'discovery',value})}),
-          h('p', { className: 'wc-muted' }, tr("可选读取 CC Switch 共享 Skill 目录，以及 Codex、Claude、Cursor 配置。扫描只读取来源；新能力默认禁用，MCP 首次连接仍需批准。"))),
+      return h('section', { className:'wc-page' },
+        error && h(Toast,{key:error,text:messageText(error),icon:h(IconWarningOutlineRegular,{size:16}),holdMs:6000,onDone:()=>setError('')}), view?.error && h('p', { className: 'wc-error', role: 'alert' }, messageText(view.error)),
+        message && h(Toast,{key:message,text:messageText(message),tone:'success',onDone:()=>setMessage('')}),
+        progress && h(Toast,{text:messageText(progress),holdMs:90000,onDone:()=>{}}),
+        h('div',{className:'wc-section'},
+          h('h2',null,tr("Skill 与 MCP")),
+          h('div',{className:'wc-settings-link'},h('p',{className:'wc-muted'},tr("设置列表显示、默认启用规则、扫描来源与翻译。")),button(tr("设置"),()=>setSettingsTab('general'),{ref:settingsButton,disabled:!view,variant:'ghost',size:'sm',icon:h(IconSettingsOutlineRegular,{size:16}),'aria-haspopup':'dialog'})),
         h('div', { className: 'wc-row wc-scope-controls' }, h('div', { className: 'wc-grow wc-scope-field' }, h('span',null,tr("规则范围")),h(ScopeSelect,{value:workspace,disabled:busy,workspaces:[...workspaceOptions.values()].sort((a,b)=>a.path.localeCompare(b.path)),onChange:setWorkspace})),
           button(tr("重新发现"), () => action({ action: 'refresh' }), { disabled: busy || !view })),
         h('div', { className:'wc-workspace-add' }, h('span', { className: 'wc-muted' }, tr("添加已有目录的工作区规则")),
           h('div', { className: 'wc-row' }, h(Input, { className: 'wc-grow wc-input', 'aria-label': tr("工作区绝对路径"), placeholder: tr("/home/用户名/项目"), value: path, onChange: event => setPath(event.target.value) }),
             button(tr("添加工作区"), () => action({ action: 'workspace', workspace: path }), { disabled: busy || !view || !path.startsWith('/') }))),
-        error && h(Toast,{key:error,text:messageText(error),icon:h(IconWarningOutlineRegular,{size:16}),holdMs:6000,onDone:()=>setError('')}), view?.error && h('p', { className: 'wc-error', role: 'alert' }, messageText(view.error)),
-        message && h(Toast,{key:message,text:messageText(message),tone:'success',onDone:()=>setMessage('')}),
-        progress && h(Toast,{text:messageText(progress),holdMs:90000,onDone:()=>{}}),
-        !view ? h('p', { className: 'wc-muted' }, tr("正在读取能力列表…")) : h(React.Fragment, null,
-          h(SegmentedTabs,{label:tr("能力类型"),value:tab,size:'sm',onChange:setTab,items:[['skills','Skills',view.skills.length],['mcp','MCP',view.mcp.length]].map(([value,label,count])=>({value,label:label+' ('+count+')',id:tabId+'-'+value,panelId}))}),
-          h('div', { className: 'wc-card' },
+          view ? h(React.Fragment,null,
+            h(Library,{view,workspace,tab,setTab,search,setSearch,entries,mode,setMode,renderItem,action,busy:busy||!!view.error,panelId,tabId,error,expansion}),
+          view.issues.length > 0 && h('details', null, h('summary', null, tr("发现过程中的问题 (") + view.issues.length + ')'), ...view.issues.map(item => h('p', { className: 'wc-source', key: item.source }, item.source + '：' + item.message))),
+          !view.complete && h('p', { className: 'wc-muted' }, tr("部分 Skill 目录尚未完成扫描，请重新发现。")),
+
+            h('p',{className:'wc-muted'},tr("这些规则控制 Agent 的 Skill 加载和 MCP 调用；源文件不会被修改。设置已持久保存，服务重启后仍然有效。")))
+            : h('p',{className:'wc-muted'},tr("正在读取能力列表…"))),
+        settingsTab && view && h(Modal, {
+          open:true, title:tr("Skill 与 MCP 设置"), closeLabel:tr("关闭"), onClose:closeSettings,
+          className:'wc-preferences-dialog', contentClassName:'wc-preferences-content',
+          footer:h('div',{className:'wc-preferences-footer'},h(Button,{variant:'outline',onClick:closeSettings},tr("完成")))
+        },
+          h(SegmentedTabs,{label:tr("设置分类"),size:'sm',value:settingsTab,onChange:setSettingsTab,
+            items:[['general',tr("常规")],['translation',tr("翻译")]].map(([value,label])=>({value,label,id:settingsId+'-'+value,panelId:settingsPanel}))}),
+          h('div',{className:'wc-preferences',key:settingsTab,id:settingsPanel,role:'tabpanel','aria-labelledby':settingsId+'-'+settingsTab},
+          settingsTab === 'general' ? h(React.Fragment,null,
+          h('section',null,h('h3',null,tr("列表显示")),h('div',{className:'wc-card wc-defaults'},
+            h(Toggle,{label:tr("记住列表展开状态"),checked:expansion.remember,onChange:remember=>expansion.change({remember})}),
+            h('div',{className:'wc-start-setting'},
+              h('span',null,tr("下次打开文件夹时"),h('small',{className:'wc-muted'},tr("关闭记忆后生效。"))),
+              h('div',{className:'wc-modes',role:'group','aria-label':tr("下次打开文件夹时")},
+                ...[[true,tr("全部展开")],[false,tr("全部收起")]].map(([startExpanded,label])=>h(Button,{
+                  key:label,type:'button',size:'sm',variant:'ghost',disabled:expansion.remember,
+                  'aria-pressed':expansion.startExpanded===startExpanded,onClick:()=>expansion.change({startExpanded})
+                },label)))))),
+          h('section',null,h('h3',null,tr("默认启用规则")),h('p',{className:'wc-muted'},tr("适用于继承全局默认值的条目。")),
+            h('div',{className:'wc-card wc-defaults'},...['skills','mcp'].map(kind=>h(Toggle,{key:kind,label:kind==='skills'?tr("新发现的 Skill 默认启用"):tr("已批准的 MCP 默认启用"),checked:view.defaults[kind],disabled:busy||!!view.error,onChange:value=>action({action:'defaults',scope:'global',kind,value})})))),
+          h('section',null,h('h3',null,tr("来源扫描")),h('div',{className:'wc-card'},
+            h(Toggle,{label:tr("扫描其他应用的 Skill / MCP（全局）"),checked:view.discovery.includeExternal,disabled:busy||!!view.error,onChange:value=>action({action:'discovery',value})}),
+            h('p',{className:'wc-muted'},tr("可选读取 CC Switch 共享 Skill 目录，以及 Codex、Claude、Cursor 配置。扫描只读取来源；新能力默认禁用，MCP 首次连接仍需批准。"))))) :
+          h('section',{'aria-label':tr("翻译")},h('div',{className:'wc-card'},
             h('form', { className: 'wc-row wc-language-controls', onSubmit: async event => { event.preventDefault(); if (busy) return; setBusy(true); setError('');setMessage(''); try { await saveLanguageTarget(targetDraft); setMessage(tr("翻译目标语言已保存。")); } catch (cause) { setError(cause.message); } finally { setBusy(false); } } },
               h('label', { className: 'wc-grow wc-field' }, tr("翻译成"), h(Input, { className:'wc-input wc-language-input', value: targetDraft, maxLength: 160, list: 'wc-language-targets', 'aria-label': tr("翻译成"), placeholder: tr("跟随界面语言"), onChange: event => setTargetDraft(event.target.value), disabled: busy })),
               h('datalist', { id: 'wc-language-targets' }, ...[tr("简体中文"), tr("繁體中文"), 'English', tr("日本語"), 'Español', 'Français', 'Deutsch', 'Русский', 'Português'].map(value => h('option', { key: value, value }))),
@@ -572,16 +967,9 @@ function installLocale(ctx) {
             h('p', { className: 'wc-muted' }, tr("翻译模型：") + ((getModelContext().selection ?? view.translation.model) ? (getModelContext().selection ?? view.translation.model).model + (modelFallback?tr("（会话模型不可用，跟随 DSH 当前默认模型）"):tr("（跟随当前界面）")) : tr("请先选择模型"))),
             !view.translation.available && view.translation.error && h('p',{className:'wc-muted',role:'status'},messageText(view.translation.error)),
             h(Toggle,{label:tr("显示译文"),checked:showTranslation,onChange:setShowTranslation}),
-            button(tr("翻译当前列表"), () => translate(items.flatMap(item => tab === 'skills' ? ['skill:' + item.name] : ['mcp:' + item.id, ...(item.toolDetails ?? []).map(tool => 'tool:' + tool.name)])), { disabled: busy || !view.translation.available || !items.length }),
-            h('p', { className: 'wc-muted' }, tr("点击后使用当前界面所选模型翻译名称和说明，结果保存在本地缓存。同语默认保留原文，单项按钮可强制翻译。原始标识符和 Agent 调用保持不变。"))),
-          !workspace&&h(Toggle,{label:tab==='skills'?tr("新发现的 Skill 默认启用"):tr("已批准的 MCP 默认启用"),checked:view.defaults[tab],disabled:busy||!!view.error,onChange:value=>action({action:'defaults',kind:tab,value})}),
-          h(Input,{className:'wc-input',type:'search','aria-label':tr("搜索能力"),placeholder:tr("搜索名称、说明或来源路径"),value:search,onChange:event=>setSearch(event.target.value)}),
-          h('p', { className: 'wc-muted' }, workspace ? tr("工作区：") + workspace : tr("全局规则将应用到未单独设置的工作区。")),
-          h('div', {id:panelId,role:'tabpanel','aria-labelledby':tabId+'-'+tab,className: 'wc-list' }, ...items.map(renderItem)),
-          !items.length && h('p', { className: 'wc-muted' }, search ? tr("没有匹配的能力。") : tab === 'mcp' ? tr("当前范围未发现 MCP。DSH 配置和工作区 .dsh/mcp.json 会自动发现；其他应用需打开上方扫描开关。") : tr("当前范围未发现 Skill。这里展示 DeepSeek 已注册的 Skill；其他应用需打开上方扫描开关。")),
-          view.issues.length > 0 && h('details', null, h('summary', null, tr("发现过程中的问题 (") + view.issues.length + ')'), ...view.issues.map(item => h('p', { className: 'wc-source', key: item.source }, item.source + '：' + item.message))),
-          !view.complete && h('p', { className: 'wc-muted' }, tr("部分 Skill 目录尚未完成扫描，请重新发现。")),
-          h('p', { className: 'wc-muted' }, tr("这些规则控制 Agent 的 Skill 加载和 MCP 调用；源文件不会被修改。设置已持久保存，服务重启后仍然有效。"))));
+            button(tr("翻译当前列表"),()=>translate(translationItems.map(row=>row.key)),{disabled:busy||!view.translation.available||!translationItems.length}),
+            selectedTranslation && h('details',null,h('summary',null,tr("单项翻译")),h('div',{className:'wc-row wc-translation-picker'},h('label',{className:'wc-field wc-grow'},tr("选择条目"),h('select',{value:selectedTranslation.key,onChange:e=>setTranslationKey(e.target.value)},...translationItems.map(row=>h('option',{key:row.key,value:row.key,'data-job':translationJobs.get(row.key)},row.name)))),translationActions(selectedTranslation.item,selectedTranslation.key))),
+            h('p',{className:'wc-muted'},tr("点击后使用当前界面所选模型翻译名称和说明，结果保存在本地缓存。同语默认保留原文，单项按钮可强制翻译。原始标识符和 Agent 调用保持不变。")))))));
     }
     function apply(ctx) {
       ctx.effect(() => installLocale(ctx), 'locale: dictionaries');

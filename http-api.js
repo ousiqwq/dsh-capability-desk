@@ -3,6 +3,7 @@ import { stat } from 'node:fs/promises';
 import { canonical, allowed, inheritedOfficeRule, PolicyError } from './policy.js';
 import { publicMcp } from './discovery.js';
 import { translationTargets } from './translations.js';
+import { blockedFolder, editLibrary } from './library.js';
 
 export const BASE = '/workspace-capabilities/v1';
 const send = (response, status, value) => {
@@ -31,7 +32,9 @@ export function createApi(ctx, store, discovery, runtime, { syncSources, transla
       status: runtime.connectionStatus(row), tools: discovery.schemas().filter(tool => tool.name.startsWith('mcp__' + row.namespace + '__')).length,
       toolDetails: discovery.schemas().filter(tool => tool.name.startsWith('mcp__' + row.namespace + '__')).map(tool => ({ name: tool.name, description: tool.description ?? '' })) }));
     const translation = translations?.info(options) ?? { available: false, model: null };
-    const result = { revision: state.revision, defaults: state.defaults, discovery: state.discovery, workspace, workspaces: await discovery.workspaces(),
+    for (const skill of skills) skill.blockedBy = blockedFolder(state, 'skills', skill.name, workspace)?.name;
+    for (const row of mcp) row.blockedBy = blockedFolder(state, 'mcp', row.id, workspace)?.name;
+    const result = { revision: state.revision, library: state.library, folderRules: rules.folders ?? {}, globalFolderRules: state.global.folders ?? {}, defaults: state.defaults, discovery: state.discovery, workspace, workspaces: await discovery.workspaces(),
       skills, mcp, translation, complete: observation.complete, scannedAt: discovery.scannedAt, issues: discovery.issues, error: store.error };
     const targets = new Map(translationTargets(result).map(item => [item.key, item]));
     for (const item of skills) item.translation = translations?.cached(targets.get('skill:' + item.name), translation.model, options) ?? null;
@@ -64,6 +67,12 @@ export function createApi(ctx, store, discovery, runtime, { syncSources, transla
       if (current.problem) throw new PolicyError(current.problem);
     }
     await store.update(data.revision, next => {
+      if (data.action === 'library') {
+        const knownIds = new Set([...known.skills.map(s => 'skill:' + s.name), ...known.mcp.map(m => 'mcp:' + m.id)]);
+        try { editLibrary(next, data, workspace, knownIds); }
+        catch (error) { throw new PolicyError(error.message); }
+        return;
+      }
       if (data.action === 'discovery') {
         if (typeof data.value !== 'boolean') throw new PolicyError('发现来源开关无效。');
         next.discovery.includeExternal = data.value; return;
@@ -73,7 +82,7 @@ export function createApi(ctx, store, discovery, runtime, { syncSources, transla
         next.workspaces[workspace] ??= { skills: {}, mcp: {} }; return;
       }
       if (data.action === 'defaults') {
-        if (!['skills', 'mcp'].includes(data.kind) || typeof data.value !== 'boolean' || workspace) throw new PolicyError('默认规则无效。');
+        if (!['skills', 'mcp'].includes(data.kind) || typeof data.value !== 'boolean' || (workspace && data.scope !== 'global')) throw new PolicyError('默认规则无效。');
         next.defaults[data.kind] = data.value; return;
       }
       if (!['rule', 'approve'].includes(data.action)) throw new PolicyError('操作无效。');
@@ -82,7 +91,7 @@ export function createApi(ctx, store, discovery, runtime, { syncSources, transla
       if (data.action === 'approve') next.approvals[data.key] = discovery.rows.get(data.key).fingerprint;
     });
     if (data.action === 'discovery' && syncSources) await syncSources();
-    else await runtime.changed();
+    else if (data.action !== 'library' || !['create', 'edit'].includes(data.operation)) await runtime.changed();
     return view(workspace, data);
   }
   async function selectedTargets(data) {
