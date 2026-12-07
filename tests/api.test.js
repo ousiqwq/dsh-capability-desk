@@ -50,6 +50,45 @@ test('MCP approval checks the currently displayed config hash and blocks changed
   assert.equal(store.state.revision, 1);
 });
 
+test('global defaults lists workspace Skills and applies their rules where the Skill exists', async () => {
+  const home = await mkdtemp(join(tmpdir(), 'wc-catalog-'));
+  const dialogue = join(home, 'dialogue'), other = join(home, 'other');
+  await Promise.all([mkdir(dialogue), mkdir(other)]);
+  const store = await new PolicyStore(join(home, 'policy.json')).init(['common']);
+  const discovery = new Discovery({ home, dshHome: join(home, '.dsh'), schemas: () => [],
+    workspaces: async () => [{ path: dialogue }, { path: other }] });
+  const common = { name: 'common', path: join(home, 'common/SKILL.md'), source: 'user-dsh', provider: 'test' };
+  const local = (cwd, name) => ({ name, path: join(cwd, '.dsh/skills', name, 'SKILL.md'), source: 'project-dsh', provider: 'test' });
+  const runtime = {
+    originalSnapshot: async ({ cwd }) => ({
+      skills: cwd === dialogue ? [local(cwd, 'common'), local(cwd, 'baidu-drive')]
+        : cwd === other ? [common, local(cwd, 'quark-drive')] : [common],
+      complete: true
+    }),
+    changed: async () => {}
+  };
+  const api = createApi({}, store, discovery, runtime);
+  const global = await api.view();
+  assert.deepEqual(global.skills.map(skill => skill.name), ['baidu-drive', 'common', 'quark-drive']);
+  const [baidu, shared, quark] = global.skills;
+  assert.deepEqual(baidu.workspaceSources, [{ workspace: dialogue, path: local(dialogue, 'baidu-drive').path }]);
+  assert.equal(quark.workspaceSources[0].workspace, other);
+  assert.equal(shared.path, common.path);
+  assert.equal(shared.enabled, true);
+  assert.equal(shared.workspaceSources[0].workspace, dialogue);
+  const change = { revision: 0, action: 'rule', kind: 'skills', key: 'baidu-drive', value: true };
+  await assert.rejects(api.action({ ...change, workspace: other }), { status: 404 });
+  const updated = await api.action(change);
+  assert.equal(updated.skills.find(skill => skill.name === 'baidu-drive').rule, true);
+  const inherited = await api.view(dialogue);
+  assert.equal(inherited.skills.find(skill => skill.name === 'baidu-drive').enabled, true);
+  assert.equal(inherited.skills.find(skill => skill.name === 'common').path, local(dialogue, 'common').path);
+  assert.ok(!(await api.view(other)).skills.some(skill => skill.name === 'baidu-drive'));
+  const scoped = await api.action({ ...change, revision: 1, value: false, workspace: dialogue });
+  assert.equal(scoped.skills.find(skill => skill.name === 'baidu-drive').enabled, false);
+  assert.equal(store.state.global.skills['baidu-drive'], true);
+});
+
 test('DSH and external source settings persist and refresh independently',async()=>{
  const home=await mkdtemp(join(tmpdir(),'wc-source-api-')),store=await new PolicyStore(join(home,'policy.json')).init();
  const discovery=new Discovery({home,dshHome:join(home,'.dsh'),schemas:()=>[],workspaces:async()=>[]});await discovery.scan();

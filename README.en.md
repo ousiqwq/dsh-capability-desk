@@ -26,7 +26,7 @@ The screenshots below show the GitHub version.
 
 ## Open and organize the library
 
-Open **Settings → Skills and MCP**. Choose the global defaults or a workspace under Rule scope, then set each entry to inherit, enabled, or disabled.
+Open **Settings → Skills and MCP**. Global defaults lists all discovered entries and controls the default enablement of Skills. Each workspace can inherit or override these rules. Workspace source labels indicate where a Skill was found.
 
 ![The folder view highlighting the view switcher and a nested folder](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/skills.en.png?v=readme-20261128)
 

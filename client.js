@@ -704,6 +704,7 @@ function installLocale(ctx) {
       function branch(id) {
         if(!visible.has(id))return null;
         const folder=folders.get(id), leaf=leaves.get(id);
+        const subtitle = folder?.description ?? leaf?.workspaceLabel;
         const expanded = folder ? folderOpen(id) : tree.detail === id;
         function reveal() {
           if (folder) showFolder(id, !expanded);
@@ -712,7 +713,7 @@ function installLocale(ctx) {
         return h('div',{key:id,className:'wc-branch'},h('div',{className:'wc-library-row','data-node':id,...dragProps(id),onContextMenu:e=>openMenu(e,id)},
           h('button',{type:'button',className:'wc-lead','aria-expanded':expanded,onClick:reveal},
             h('span',{className:'wc-chevron','data-open':expanded},h(IconChevronDownOutlineRegular,{size:12})),
-            libraryIcon(folder?'folder':leaf.kind),h('span',{className:'wc-lead-text'},h('span',null,folder?.name??leaf.item.name),folder?.description&&h('small',null,folder.description))),
+            libraryIcon(folder?'folder':leaf.kind),h('span',{className:'wc-lead-text'},h('span',null,folder?.name??leaf.item.name),subtitle&&h('small',null,subtitle))),
           folder&&h(Switch,{label:tr("启用文件夹 {p0}",{p0:folder.name}),checked:folderOn(id),disabled:busy,onChange:value=>action({action:'library',operation:'gate',id,value})}),more(id)),
           expanded&&(folder?h('div',{className:'wc-children'},(groups.get(id)??[]).map(branch)):renderItem(leaf)));
       }
@@ -813,11 +814,14 @@ function installLocale(ctx) {
       const entries = ['skills','mcp'].flatMap(kind => (view?.[kind] ?? []).map(item => {
         const id = kind === 'skills' ? 'skill:' + item.name : 'mcp:' + item.id;
         const fields = [item.name, item.description, item.path, item.source, item.workspace, item.translation?.title, item.translation?.description];
+        const sourceWorkspaces = item.workspaceSources?.map(source => source.workspace) ?? (item.workspace ? [item.workspace] : []);
+        const workspaceNames = sourceWorkspaces.map(path => workspaceOptions.get(path)?.title ?? path);
+        fields.push(...workspaceNames, ...(item.workspaceSources ?? []).flatMap(source => [source.workspace, source.path]));
         for (let parent = nodes.get(id)?.parent; parent; parent = nodes.get(parent)?.parent) {
           const folder = nodes.get(parent);
           fields.push(folder.name, folder.description);
         }
-        return { id, kind, item, match: fields.filter(Boolean).some(text => text.toLowerCase().includes(query)) };
+        return { id, kind, item, workspaceLabel: workspaceNames.join(' · '), match: fields.filter(Boolean).some(text => text.toLowerCase().includes(query)) };
       }));
       const translationItems = entries.filter(row => row.match && (tab === 'all' || tab === row.kind)).flatMap(({id,item}) => [
         { key:id, item, name:item.name }, ...(item.toolDetails ?? []).map(tool => ({key:'tool:' + tool.name, item:tool, name:item.name + ' › ' + tool.name}))
@@ -897,7 +901,7 @@ function installLocale(ctx) {
             h('details', { className: 'wc-source' }, h('summary', null, tr("查看原文")), h('p', { className: 'wc-description' }, item.description))) : item.description && h('p', { className: 'wc-description' }, item.description),
           item.translation?.status === 'same_language' && h('p', { className:'wc-muted' }, tr("已是目标语言")));
       }
-      function renderItem({id,item,kind}) {
+      function renderItem({id,item,kind,workspaceLabel}) {
         const isMcp = kind === 'mcp', key = isMcp ? item.id : item.name;
         const foreign = isMcp && item.workspace && workspace !== item.workspace;
         const select=h(RuleSelect,{label:item.name+tr(" 规则"),value:item.rule===null?'inherit':String(item.rule),disabled:busy||!!view.error||!!foreign,options:[{id:'inherit',label:workspace?tr("继承全局"):tr("使用默认")},{id:'true',label:tr("启用")},{id:'false',label:tr("禁用")}],onChange:value=>action({action:'rule',kind,key,value:value==='inherit'?null:value==='true'})});
@@ -905,10 +909,11 @@ function installLocale(ctx) {
           h('div', { className: 'wc-row' }, h('strong', { className: 'wc-name' }, item.name),
             h('span', { className: 'wc-badge ' + (item.enabled ? 'wc-on' : 'wc-off') }, item.enabled ? tr("可用") : isMcp && item.requested && !item.approved ? tr("待批准") : tr("已禁用")), select),
           description(item),
+          workspaceLabel && h('p', { className: 'wc-source', title: item.workspace || item.workspaceSources?.map(source => source.path || source.workspace).join('\n') }, tr("所属工作区：") + workspaceLabel),
+          foreign && h('p', { className: 'wc-muted' }, tr("切换到该来源工作区后可设置。")),
           item.blockedBy && h('p', { className: 'wc-muted' }, tr("已随文件夹「{p0}」停用", { p0: item.blockedBy })),
           item.mixedOfficeRules && h('p', { className: 'wc-muted' }, tr("旧 Office 格式的权限不同。请选择统一的 Office 规则。")),
           isMcp && h(React.Fragment, null,
-            item.workspace && h('p', { className: 'wc-source' }, tr("所属工作区：") + item.workspace),
             h('p', { className: 'wc-muted' }, item.transport + ' · ' + item.launch),
             h('p', { className: 'wc-muted' }, statusLabels[item.status] + ' · ' + item.tools + tr(" 个工具")),
             item.toolDetails?.length > 0 && h('details', null,
@@ -917,7 +922,6 @@ function installLocale(ctx) {
                 h('p', { className: 'wc-name' }, tool.name), description(tool), translationActions(tool, 'tool:' + tool.name))))),
             item.envNames?.length > 0 && h('p', { className: 'wc-source' }, tr("环境变量名称：") + item.envNames.join('、')),
             item.problem && h('p', { className: 'wc-error' }, item.problem),
-            foreign && h('p', { className: 'wc-muted' }, tr("切换到该来源工作区后可设置。")),
             !item.native && !item.approved && item.valid && !foreign && button(tr("批准配置并启用连接"), () => action({ action: 'approve', kind: 'mcp', key, value: true, fingerprint: item.fingerprint }), { variant:'primary', disabled: busy || !!view.error }),
             item.approved && !item.native && h('p', { className: 'wc-source' }, tr("此配置已批准；修改源配置后需要重新批准。"))),
           workspace && h('p', { className: 'wc-source' }, tr("全局：") + (item.global ? tr("启用") : tr("禁用")) + (item.rule === null ? tr(" · 当前继承全局") : tr(" · 当前使用工作区规则"))),

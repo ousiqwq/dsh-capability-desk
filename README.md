@@ -26,7 +26,7 @@ npx --yes --package=@deepseek-ai/dsh@0.2.3-alpha.2 --package=pnpm@11.28.5 dsh pl
 
 ## 打开列表并整理能力
 
-打开 **设置 → Skill 与 MCP**。在「规则范围」选全局默认或具体工作区，在条目上选择继承、启用或禁用。
+打开 **设置 → Skill 与 MCP**。「全局默认」显示所有已发现的条目，可设置 Skill 的默认启用规则。工作区可继承或覆盖全局规则。来源标记显示 Skill 所在的工作区。
 
 ![Skill 与 MCP 文件夹视图，标出视图切换和子文件夹](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/skills.png?v=readme-20261128)
 

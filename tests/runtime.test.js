@@ -288,6 +288,7 @@ test('DSH and imported filesystem providers discover disjoint roots and apply th
   const names = async cwd => (await f.runtime.originalSnapshot(cwd ? { cwd } : {})).skills.map(skill => skill.name);
   assert.deepEqual(await names(), ['user-dsh']);
   assert.deepEqual(await names(workspace), ['dialogue-dsh', 'user-dsh']);
+  assert.equal(await f.ctx.skills.get('dialogue-dsh'), undefined);
   assert.equal(await f.ctx.skills.get('dialogue-agents', { cwd: workspace }), undefined);
   f.store.state.discovery.includeExternal = true;
   assert.deepEqual(await names(workspace), ['dialogue-agents', 'dialogue-codex', 'dialogue-dsh', 'user-dsh']);

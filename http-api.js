@@ -16,14 +16,40 @@ async function body(request) {
   try { const value = JSON.parse(Buffer.concat(chunks).toString('utf8')); if (!value || Array.isArray(value) || typeof value !== 'object') throw new Error(); return value; }
   catch { throw new PolicyError('请求不是有效的 JSON 对象。'); }
 }
+async function observeSkills(runtime, workspace, workspaces) {
+  if (workspace) return runtime.originalSnapshot({ cwd: workspace });
+
+  const global = await runtime.originalSnapshot({});
+  const globalSkills = new Map(global.skills.map(item => [item.name, item]));
+  const catalog = new Map(global.skills.map(item => [item.name, { ...item }]));
+  let complete = global.complete;
+  for (const { path } of workspaces) {
+    const observation = await runtime.originalSnapshot({ cwd: path });
+    complete &&= observation.complete;
+    for (const item of observation.skills) {
+      const base = globalSkills.get(item.name);
+      if (base && base.path === item.path && base.source === item.source && base.provider === item.provider) continue;
+      let entry = catalog.get(item.name);
+      if (!entry) {
+        entry = { ...item };
+        catalog.set(item.name, entry);
+      }
+      (entry.workspaceSources ??= []).push({ workspace: path, path: item.path ?? '' });
+    }
+  }
+  const skills = [...catalog.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return { skills, complete };
+}
 export function createApi(ctx, store, discovery, runtime, { syncSources, translations } = {}) {
   async function view(path = '', options = {}) {
     await translations?.prepareCache?.(options);
     const workspace = canonical(path), state = store.state;
-    const observation = await runtime.originalSnapshot(workspace ? { cwd: workspace } : {});
+    const workspaces = await discovery.workspaces();
+    const observation = await observeSkills(runtime, workspace, workspaces);
     const rules = workspace ? state.workspaces[workspace] ?? { skills: {}, mcp: {} } : state.global;
     const skills = observation.skills.map(item => ({ name: item.name, description: item.description, source: item.source,
       ...(item.name === 'office' && inheritedOfficeRule(state, workspace)?.mixed ? { mixedOfficeRules: true } : {}),
+      ...(item.workspaceSources && { workspaceSources: item.workspaceSources }),
       path: item.path ?? '', provider: item.provider, rule: rules.skills[item.name] ?? null,
       global: allowed(state, 'skills', item.name), enabled: allowed(state, 'skills', item.name, workspace), invocation: item.invocation }));
     const mcp = [...discovery.rows.values()].filter(row => !row.external || state.discovery.includeExternal).map(row => ({ ...publicMcp(row), rule: rules.mcp[row.id] ?? null,
@@ -34,7 +60,7 @@ export function createApi(ctx, store, discovery, runtime, { syncSources, transla
     const translation = translations?.info(options) ?? { available: false, model: null };
     for (const skill of skills) skill.blockedBy = blockedFolder(state, 'skills', skill.name, workspace)?.name;
     for (const row of mcp) row.blockedBy = blockedFolder(state, 'mcp', row.id, workspace)?.name;
-    const result = { revision: state.revision, library: state.library, folderRules: rules.folders ?? {}, globalFolderRules: state.global.folders ?? {}, defaults: state.defaults, discovery: state.discovery, workspace, workspaces: await discovery.workspaces(),
+    const result = { revision: state.revision, library: state.library, folderRules: rules.folders ?? {}, globalFolderRules: state.global.folders ?? {}, defaults: state.defaults, discovery: state.discovery, workspace, workspaces,
       skills, mcp, translation, complete: observation.complete, scannedAt: discovery.scannedAt, issues: discovery.issues, error: store.error };
     const targets = new Map(translationTargets(result).map(item => [item.key, item]));
     for (const item of skills) item.translation = translations?.cached(targets.get('skill:' + item.name), translation.model, options) ?? null;
