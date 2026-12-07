@@ -1,7 +1,7 @@
 import z from '@deepseek-ai/schemastery';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { CapabilitySkillProvider } from './skill-provider.js';
+import { CapabilitySkillProvider, DshSkillProvider } from './skill-provider.js';
 import { PolicyStore } from './store.js';
 import { collectWorkspaces } from './workspaces.js';
 import { Discovery } from './discovery.js';
@@ -22,23 +22,47 @@ export async function apply(ctx, config) {
     agents: ctx.agents.list(), rules: store.state.workspaces
   });
   let runtime;
-  let externalFiber;
+  const skillSources = [
+    {
+      option: 'includeDshSkills',
+      name: 'capabilities-dsh-skills',
+      Provider: DshSkillProvider,
+      config: { providerName: 'workspace-capabilities-dsh-filesystem', dshHome }
+    },
+    {
+      option: 'includeExternal',
+      name: 'capabilities-external-skills',
+      Provider: CapabilitySkillProvider,
+      config: {
+        providerName: 'workspace-capabilities-filesystem',
+        dshHome,
+        customSkillDirs: [
+          join(home, '.cc-switch/skills'),
+          join(home, '.codex/skills'),
+          join(home, '.codex/skills/.system'),
+          join(home, '.claude/skills'),
+          ...config.skillRoots
+        ]
+      }
+    }
+  ];
   let sourceQueue = Promise.resolve();
   function syncSources() { sourceQueue = sourceQueue.then(performSourceSync, performSourceSync); return sourceQueue; }
   async function performSourceSync() {
-    const enabled = store.state.discovery.includeExternal;
-    if (enabled && !externalFiber) {
-      externalFiber = ctx.plugin({ name: 'capabilities-external-skills', inject: ['skills'], async apply(child) {
-        let provider;
-        child.skills.registerProvider(control => provider = new CapabilitySkillProvider(child, control, {
-          providerName: 'workspace-capabilities-filesystem', includeDefaultRoots: true,
-          customSkillDirs: [join(home, '.cc-switch/skills'), join(home, '.codex/skills'), join(home, '.codex/skills/.system'), join(home, '.claude/skills'), ...config.skillRoots]
-        }));
-        child.effect(() => () => provider.dispose(), 'capabilities: external skill watchers');
-      }});
-      await externalFiber.await();
-    } else if (!enabled && externalFiber) {
-      const old = externalFiber; externalFiber = undefined; await old.dispose();
+    for (const source of skillSources) {
+      const enabled = store.state.discovery[source.option];
+      if (enabled && !source.fiber) {
+        const fiber = ctx.plugin({ name: source.name, inject: ['skills'], apply(child) {
+          let provider;
+          child.skills.registerProvider(control => provider = new source.Provider(child, control, source.config));
+          child.effect(() => () => provider.dispose(), 'capabilities: skill watchers');
+        }});
+        await fiber.await();
+        source.fiber = fiber;
+      } else if (!enabled && source.fiber) {
+        await source.fiber.dispose();
+        source.fiber = undefined;
+      }
     }
     // Drain an old scan first so disabling external sources cannot publish a stale mixed catalog.
     if (discovery.scanPromise) await discovery.scanPromise;

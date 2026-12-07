@@ -41,7 +41,9 @@ Choose **MCP** and **Flat cards** to see connection status and tool descriptions
 
 ## List, discovery, and translation settings
 
-Open **Settings** to control saved list expansion, default enablement, and external discovery. Use **Translation** to set the target language or translate the visible list. In either view, open an entry’s card to translate it or clear its translation.
+Open **Settings → Discovery sources** to control DSH Skill discovery and scanning of other applications' Skills and MCP entries independently. DSH Skill discovery is on by default. Select a workspace scope to see the Skills in its `.dsh/skills/`. Default and per-entry enablement rules govern discovered entries.
+
+Settings also cover saved list expansion and translation. Use **Translation** to set the target language or translate the visible list. In either view, open an entry’s card to translate it or clear its translation.
 
 ![Skills and MCP settings highlighting the list expansion option](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/settings.en.png?v=readme-20261128)
 

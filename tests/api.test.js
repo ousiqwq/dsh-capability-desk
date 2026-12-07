@@ -50,14 +50,24 @@ test('MCP approval checks the currently displayed config hash and blocks changed
   assert.equal(store.state.revision, 1);
 });
 
-test('source opt-in persists and refreshes providers through the source lifecycle callback',async()=>{
+test('DSH and external source settings persist and refresh independently',async()=>{
  const home=await mkdtemp(join(tmpdir(),'wc-source-api-')),store=await new PolicyStore(join(home,'policy.json')).init();
  const discovery=new Discovery({home,dshHome:join(home,'.dsh'),schemas:()=>[],workspaces:async()=>[]});await discovery.scan();
  const runtime={originalSnapshot:async()=>({skills:[],complete:true}),changed:async()=>{}};let callbacks=0;
  const api=createApi({},store,discovery,runtime,{syncSources:async()=>{callbacks++;await discovery.scan();}});
- assert.equal((await api.view()).discovery.includeExternal,false);
- await api.action({revision:0,action:'discovery',value:true});assert.equal(callbacks,1);assert.equal((await new PolicyStore(store.file).init()).state.discovery.includeExternal,true);
- await api.action({revision:1,action:'discovery',value:false});assert.equal((await api.view()).discovery.includeExternal,false);assert.equal(callbacks,2);
+ assert.deepEqual((await api.view()).discovery,{includeDshSkills:true,includeExternal:false});
+ // An older client still targets external sources by omitting the source.
+ const both=await api.action({revision:0,action:'discovery',value:true});
+ assert.deepEqual(both.discovery,{includeDshSkills:true,includeExternal:true});
+ const externalOnly=await api.action({revision:1,action:'discovery',source:'dsh',value:false});
+ assert.deepEqual(externalOnly.discovery,{includeDshSkills:false,includeExternal:true});
+ const neither=await api.action({revision:2,action:'discovery',source:'external',value:false});
+ assert.deepEqual(neither.discovery,{includeDshSkills:false,includeExternal:false});
+ const dshOnly=await api.action({revision:3,action:'discovery',source:'dsh',value:true});
+ assert.deepEqual(dshOnly.discovery,{includeDshSkills:true,includeExternal:false});
+ await assert.rejects(api.action({revision:4,action:'discovery',source:'invalid',value:true}),{status:400});
+ assert.deepEqual((await new PolicyStore(store.file).init()).state.discovery,dshOnly.discovery);
+ assert.equal(callbacks,4);
 });
 
 test('translation API selects server-side discovered metadata and passes current UI model context',async()=>{

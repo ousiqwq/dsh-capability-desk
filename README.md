@@ -41,7 +41,9 @@ npx --yes --package=@deepseek-ai/dsh@0.2.3-alpha.2 --package=pnpm@11.28.5 dsh pl
 
 ## 列表、扫描与翻译
 
-「设置」中可控制列表展开记忆、默认启用规则和外部扫描。「翻译」可设置目标语言并批量翻译当前列表。文件夹视图展开条目后，或在平铺卡片中，可对单个条目翻译或清除译文。
+「设置 → 来源扫描」中可分别控制 DSH Skill 目录和其他应用的 Skill / MCP 扫描。DSH 扫描默认开启。选择工作区规则范围，可查看该工作区的 `.dsh/skills/`。发现的条目按默认启用规则或单项规则生效。
+
+「设置」也可控制列表展开记忆和翻译。「翻译」可设置目标语言并批量翻译当前列表。文件夹视图展开条目后，或在平铺卡片中，可对单个条目翻译或清除译文。
 
 ![Skill 与 MCP 的设置窗口，标出列表展开记忆](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/settings.png?v=readme-20261128)
 

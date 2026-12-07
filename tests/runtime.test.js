@@ -247,6 +247,56 @@ test('external source switch immediately hides and blocks external Skill bodies 
  f.store.state.discovery.includeExternal=false;assert.equal(await f.ctx.skills.get('external-skill'),undefined);assert.equal((await f.ctx.skills.list()).length,1);
 });
 
+test('DSH and imported filesystem providers discover disjoint roots and apply their own switches', async t => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { DshSkillProvider, CapabilitySkillProvider } = await import('../skill-provider.js');
+  const f = await fixture(t);
+  const root = await mkdtemp(join(tmpdir(), 'wc-independent-sources-'));
+  const workspace = join(root, 'dialogue');
+  const dshHome = join(root, 'user-dsh');
+  const agentsHome = join(root, 'user-agents');
+  const config = { dshHome, agentsHome, watch: false };
+  const skills = [
+    [join(workspace, '.dsh/skills'), 'dialogue-dsh'],
+    [join(dshHome, 'skills'), 'user-dsh'],
+    [join(workspace, '.agents/skills'), 'dialogue-agents'],
+    [join(workspace, '.codex/skills'), 'dialogue-codex'],
+  ];
+  for (const [directory, name] of skills) {
+    const folder = join(directory, name);
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, 'SKILL.md'), `---\nname: ${name}\ndescription: Test skill\n---\nBODY\n`);
+    f.store.state.global.skills[name] = true;
+  }
+  const providers = [];
+  f.ctx.skills.registerProvider(control => {
+    const provider = new DshSkillProvider(f.ctx, control, { ...config, providerName: 'workspace-capabilities-dsh-filesystem' });
+    providers.push(provider);
+    return provider;
+  });
+  f.ctx.skills.registerProvider(control => {
+    const provider = new CapabilitySkillProvider(f.ctx, control, { ...config, providerName: 'workspace-capabilities-filesystem' });
+    providers.push(provider);
+    return provider;
+  });
+  t.after(async () => {
+    await Promise.all(providers.map(provider => provider.dispose()));
+    await rm(root, { recursive: true });
+  });
+  const names = async cwd => (await f.runtime.originalSnapshot(cwd ? { cwd } : {})).skills.map(skill => skill.name);
+  assert.deepEqual(await names(), ['user-dsh']);
+  assert.deepEqual(await names(workspace), ['dialogue-dsh', 'user-dsh']);
+  assert.equal(await f.ctx.skills.get('dialogue-agents', { cwd: workspace }), undefined);
+  f.store.state.discovery.includeExternal = true;
+  assert.deepEqual(await names(workspace), ['dialogue-agents', 'dialogue-codex', 'dialogue-dsh', 'user-dsh']);
+  f.store.state.discovery.includeDshSkills = false;
+  assert.deepEqual(await names(workspace), ['dialogue-agents', 'dialogue-codex']);
+  assert.equal(await f.ctx.skills.get('dialogue-dsh', { cwd: workspace }), undefined);
+  assert.equal((await f.ctx.skills.get('dialogue-agents', { cwd: workspace })).content, 'BODY');
+});
+
 test('switching external discovery off immediately blocks previously approved MCP before the scan finishes',async t=>{
  const f=await fixture(t),row={id:'external',namespace:'external',external:true,workspace:'',fingerprint:'hash'};
  f.discovery.rows.set(row.id,row);f.store.state.global.mcp[row.id]=true;f.store.state.approvals[row.id]='hash';

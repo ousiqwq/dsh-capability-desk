@@ -75,7 +75,11 @@ export function createApi(ctx, store, discovery, runtime, { syncSources, transla
       }
       if (data.action === 'discovery') {
         if (typeof data.value !== 'boolean') throw new PolicyError('发现来源开关无效。');
-        next.discovery.includeExternal = data.value; return;
+        const source = data.source ?? 'external';
+        if (source === 'dsh') next.discovery.includeDshSkills = data.value;
+        else if (source === 'external') next.discovery.includeExternal = data.value;
+        else throw new PolicyError('发现来源开关无效。');
+        return;
       }
       if (data.action === 'workspace') {
         if (!workspace) throw new PolicyError('请选择工作区。');

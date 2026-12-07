@@ -20,7 +20,7 @@ export function workspaceOf(scope, cwd) {
   return canonical(cwd);
 }
 export function emptyPolicy() {
-  return { version: 1, revision: 0, library: [], discovery: { includeExternal: false }, defaults: { skills: false, mcp: false }, global: { skills: {}, mcp: {} }, workspaces: {}, approvals: {} };
+  return { version: 1, revision: 0, library: [], discovery: { includeDshSkills: true, includeExternal: false }, defaults: { skills: false, mcp: false }, global: { skills: {}, mcp: {} }, workspaces: {}, approvals: {} };
 }
 const officeFormats = ['office-docx', 'office-pptx', 'office-xlsx'];
 export function inheritedOfficeRule(state, workspace) {
@@ -57,6 +57,8 @@ export function validateState(state) {
   // Version 1 policies written before source selection migrate to DSH-only discovery.
   state.discovery ??= { includeExternal: false };
   if (!record(state.discovery) || typeof state.discovery.includeExternal !== 'boolean') throw new Error('invalid discovery options');
+  if (!Object.hasOwn(state.discovery, 'includeDshSkills')) state.discovery.includeDshSkills = true;
+  if (typeof state.discovery.includeDshSkills !== 'boolean') throw new Error('invalid DSH skill discovery option');
   if (!record(state.defaults) || typeof state.defaults.skills !== 'boolean' || typeof state.defaults.mcp !== 'boolean') throw new Error('invalid defaults');
   if (!record(state.global) || !record(state.workspaces) || !record(state.approvals)) throw new Error('invalid policy maps');
   rules(state.global.skills); rules(state.global.mcp);

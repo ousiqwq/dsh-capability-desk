@@ -2,6 +2,7 @@ import { scopeOf } from '@deepseek-ai/dsh-scope';
 import { symbols } from '@deepseek-ai/cordis';
 import * as nativeMcp from '@deepseek-ai/dsh-mcp-client';
 import { allowed, workspaceOf } from './policy.js';
+import { isDshSkillSource } from './skill-provider.js';
 
 export function createRuntime(ctx, store, discovery) {
   const skills = ctx.skills;
@@ -17,7 +18,10 @@ export function createRuntime(ctx, store, discovery) {
   const snapshotDescriptor = legacyPolicy ? undefined : Object.getOwnPropertyDescriptor(skillTarget, 'snapshot');
   const getDescriptor = legacyPolicy ? undefined : Object.getOwnPropertyDescriptor(skillTarget, 'get');
   const active = new Map(); let closed = false, pending = Promise.resolve();
-  const sourceAllowed = item => item.provider !== 'workspace-capabilities-filesystem' || store.state.discovery?.includeExternal === true;
+  function sourceAllowed(item) {
+    if (isDshSkillSource(item.source)) return store.state.discovery?.includeDshSkills !== false;
+    return item.provider !== 'workspace-capabilities-filesystem' || store.state.discovery?.includeExternal === true;
+  }
   function lookup(options, receiver) { return workspaceOf(options.scope ?? scopeOf(receiver?.ctx ?? ctx), options.cwd); }
   function rowAllowed(row, workspace) {
     return (!row.external || store.state.discovery?.includeExternal === true) && allowed(store.state, 'mcp', row.id, workspace, row.workspace) &&

@@ -35,13 +35,18 @@ test('global defaults, workspace overrides, source isolation, and fail-closed st
   assert.equal(allowed(state, 'mcp', 'x', '/tmp/a', '/tmp/a'), true);
   assert.equal(allowed({ ...state, blocked: true }, 'mcp', 'x', '/tmp/a'), false);
 });
-test('existing policies migrate to native-only discovery and opt-in survives restart', async () => {
+test('existing policies add DSH discovery and both switches survive restart', async () => {
   const state = emptyPolicy(); delete state.discovery;
-  assert.equal(validateState(state).discovery.includeExternal, false);
+  assert.deepEqual(validateState(state).discovery, { includeExternal: false, includeDshSkills: true });
+  state.discovery = { includeExternal: true };
+  assert.deepEqual(validateState(state).discovery, { includeExternal: true, includeDshSkills: true });
   const file = join(await mkdtemp(join(tmpdir(), 'wc-source-policy-')), 'policy.json');
   const store = await new PolicyStore(file).init();
-  await store.update(0, next => { next.discovery.includeExternal = true; });
-  assert.equal((await new PolicyStore(file).init()).state.discovery.includeExternal, true);
+  await store.update(0, next => {
+    next.discovery.includeDshSkills = false;
+    next.discovery.includeExternal = true;
+  });
+  assert.deepEqual((await new PolicyStore(file).init()).state.discovery, { includeExternal: true, includeDshSkills: false });
 });
 test('root workspace wins over child cwd and caller-supplied cwd', () => {
   const root = { session: { header: { cwd: '/tmp/root' } } };
