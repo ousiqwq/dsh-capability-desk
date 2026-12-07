@@ -4,6 +4,7 @@ import { canonical, allowed, inheritedOfficeRule, PolicyError } from './policy.j
 import { publicMcp } from './discovery.js';
 import { translationTargets } from './translations.js';
 import { blockedFolder, editLibrary } from './library.js';
+import { sourceLocation } from './source-location.js';
 
 export const BASE = '/workspace-capabilities/v1';
 const send = (response, status, value) => {
@@ -31,28 +32,43 @@ async function observeSkills(runtime, workspace, workspaces) {
       if (base && base.path === item.path && base.source === item.source && base.provider === item.provider) continue;
       let entry = catalog.get(item.name);
       if (!entry) {
-        entry = { ...item };
+        entry = { ...item, workspace: path };
         catalog.set(item.name, entry);
       }
-      (entry.workspaceSources ??= []).push({ workspace: path, path: item.path ?? '' });
+      (entry.workspaceSources ??= []).push({ workspace: path, path: item.path ?? '', source: item.source, resourceBase: item.resourceBase });
     }
   }
   const skills = [...catalog.values()].sort((a, b) => a.name.localeCompare(b.name));
   return { skills, complete };
+}
+
+function skillLocations(item, workspace, roots) {
+  const locations = new Map();
+  for (const origin of [item, ...(item.workspaceSources ?? [])]) {
+    const location = sourceLocation({ kind: 'skills', name: item.name, file: origin.path ?? '',
+      source: origin.source, workspace: origin.workspace ?? (origin.source?.startsWith('project-') ? workspace : ''),
+      resourceBase: origin.resourceBase }, roots);
+    const id = JSON.stringify([location.workspace, location.path]);
+    if (!locations.has(id)) locations.set(id, location);
+  }
+  return [...locations.values()];
 }
 export function createApi(ctx, store, discovery, runtime, { syncSources, translations } = {}) {
   async function view(path = '', options = {}) {
     await translations?.prepareCache?.(options);
     const workspace = canonical(path), state = store.state;
     const workspaces = await discovery.workspaces();
+    const roots = { home: discovery.home, dshHome: discovery.dshHome, workspaces };
     const observation = await observeSkills(runtime, workspace, workspaces);
     const rules = workspace ? state.workspaces[workspace] ?? { skills: {}, mcp: {} } : state.global;
     const skills = observation.skills.map(item => ({ name: item.name, description: item.description, source: item.source,
       ...(item.name === 'office' && inheritedOfficeRule(state, workspace)?.mixed ? { mixedOfficeRules: true } : {}),
-      ...(item.workspaceSources && { workspaceSources: item.workspaceSources }),
+      ...(item.workspaceSources && { workspaceSources: item.workspaceSources.map(({ workspace, path }) => ({ workspace, path })) }),
+      locations: skillLocations(item, workspace, roots),
       path: item.path ?? '', provider: item.provider, rule: rules.skills[item.name] ?? null,
       global: allowed(state, 'skills', item.name), enabled: allowed(state, 'skills', item.name, workspace), invocation: item.invocation }));
     const mcp = [...discovery.rows.values()].filter(row => !row.external || state.discovery.includeExternal).map(row => ({ ...publicMcp(row), rule: rules.mcp[row.id] ?? null,
+      locations: [sourceLocation({ kind: 'mcp', file: row.source, source: row.source, workspace: row.workspace }, roots)],
       global: allowed(state, 'mcp', row.id, '', row.workspace), enabled: runtime.rowAllowed(row, workspace),
       requested: allowed(state, 'mcp', row.id, workspace, row.workspace), approved: row.native || state.approvals[row.id] === row.fingerprint,
       status: runtime.connectionStatus(row), tools: discovery.schemas().filter(tool => tool.name.startsWith('mcp__' + row.namespace + '__')).length,

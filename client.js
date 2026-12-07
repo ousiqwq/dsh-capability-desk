@@ -117,6 +117,8 @@ const zh={
   "显示译文": "显示译文",
   "未连接": "未连接",
   "来源：": "来源：",
+  "完整来源": "完整来源",
+  "已注册来源": "已注册来源",
   "查看原文": "查看原文",
   "查看译文": "查看译文",
   "正在翻译 ": "正在翻译 ",
@@ -313,6 +315,8 @@ const en={
   "显示译文": "Show translations",
   "未连接": "Disconnected",
   "来源：": "Source: ",
+  "完整来源": "Full source",
+  "已注册来源": "Registered source",
   "查看原文": "Show original",
   "查看译文": "Show translation",
   "正在翻译 ": "Translating ",
@@ -435,7 +439,8 @@ function installLocale(ctx) {
 .wc-name{font-size:14px;font-weight:600;overflow-wrap:anywhere;min-width:0;flex:1}.wc-badge{font-size:11px;border-radius:var(--dsw-radius-md);padding:2px 8px;background:var(--dsw-alias-interactive-bg-hover);white-space:nowrap}.wc-on,.wc-success{color:var(--dsw-alias-state-success-primary)}.wc-off{color:var(--dsw-alias-label-secondary)}
 .wc-error{color:var(--dsw-alias-state-error-primary);white-space:pre-wrap;overflow-wrap:anywhere}.wc-success,.wc-description{font-size:12px}.wc-description{overflow-wrap:anywhere}.wc-source{font-size:11px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
 .wc-translated{white-space:pre-wrap;overflow-wrap:anywhere}.wc-translated-title{font-size:13px;font-weight:500;color:var(--dsw-alias-label-secondary)}.wc-tools{display:flex;flex-direction:column;gap:10px}.wc-tool{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--dsw-alias-border-l2);padding-top:9px;min-width:0}.wc-progress{font-size:12px;color:var(--dsw-alias-state-business-primary);overflow-wrap:anywhere}
-.wc-item-footer{display:flex;align-items:center;gap:8px;min-width:0}.wc-item-path{flex:1;min-width:0;font-size:10px;line-height:14px;overflow-wrap:anywhere}.wc-translation-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;min-width:0}.wc-translation-actions button{flex:none}
+.wc-item-footer{display:flex;align-items:start;justify-content:flex-end;gap:8px;min-width:0}.wc-item-path{flex:1;min-width:0}.wc-item-path p{margin-top:4px}.wc-translation-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;min-width:0}.wc-translation-actions button{flex:none}
+.wc-entry-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.wc-source-hint{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-caption);font-size:11px;font-weight:400;line-height:1.4}
 .wc-translation-actions :is(.wc-translate-icon,.wc-clear-translation-icon){width:28px;padding:0}
 .wc-workspace-add{display:flex;flex-direction:column;gap:6px;min-width:0}
 .wc-list{display:flex;flex-direction:column;gap:10px}.wc-rule{width:124px;flex:none;min-width:0}.wc-count{font-size:12px}.wc-page details summary{cursor:pointer}
@@ -451,7 +456,7 @@ function installLocale(ctx) {
 .wc-library-list{min-height:54px;min-width:0;padding-bottom:8px}.wc-branch+.wc-branch{margin-top:3px}.wc-library-row{display:flex;align-items:center;min-width:0;gap:5px;padding:2px 4px;border-radius:var(--dsw-radius-md)}
 .wc-library-row:hover,.wc-library-row:focus-within{background:var(--dsw-alias-interactive-bg-hover)}.wc-lead{flex:1;min-width:0;display:flex;align-items:center;gap:7px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:5px 0}
 .wc-lead>svg,.wc-chevron{flex:none;color:var(--dsw-alias-label-secondary)}.wc-chevron{display:inline-flex;transform:rotate(-90deg)}.wc-chevron[data-open=true]{transform:none}
-.wc-lead-text{display:flex;flex-direction:column;overflow-wrap:anywhere;line-height:1.45}.wc-lead-text small,.wc-flat-head{font-size:12px;color:var(--dsw-alias-label-secondary)}.wc-library-row[data-node^="folder:"] .wc-lead-text>span{font-weight:600}
+.wc-lead-text{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;line-height:1.45}.wc-lead-text small:not(.wc-source-hint),.wc-flat-head{font-size:12px;color:var(--dsw-alias-label-secondary)}.wc-library-row[data-node^="folder:"] .wc-lead-text>span{font-weight:600}
 .wc-children{margin-inline-start:10px;padding-inline-start:10px;border-inline-start:1px solid var(--dsw-alias-border-l2)}.wc-children:empty{display:none}.wc-branch>.wc-card{margin:4px 0 8px 16px}
 .wc-more{flex:none}.wc-flat+.wc-flat{margin-top:12px}.wc-flat-head{padding:0 4px}
 .wc-library-list [data-drop=before]{box-shadow:inset 0 2px var(--dsw-alias-state-business-primary)}.wc-library-list [data-drop=after]{box-shadow:inset 0 -2px var(--dsw-alias-state-business-primary)}
@@ -704,7 +709,6 @@ function installLocale(ctx) {
       function branch(id) {
         if(!visible.has(id))return null;
         const folder=folders.get(id), leaf=leaves.get(id);
-        const subtitle = folder?.description ?? leaf?.workspaceLabel;
         const expanded = folder ? folderOpen(id) : tree.detail === id;
         function reveal() {
           if (folder) showFolder(id, !expanded);
@@ -713,9 +717,10 @@ function installLocale(ctx) {
         return h('div',{key:id,className:'wc-branch'},h('div',{className:'wc-library-row','data-node':id,...dragProps(id),onContextMenu:e=>openMenu(e,id)},
           h('button',{type:'button',className:'wc-lead','aria-expanded':expanded,onClick:reveal},
             h('span',{className:'wc-chevron','data-open':expanded},h(IconChevronDownOutlineRegular,{size:12})),
-            libraryIcon(folder?'folder':leaf.kind),h('span',{className:'wc-lead-text'},h('span',null,folder?.name??leaf.item.name),subtitle&&h('small',null,subtitle))),
+            libraryIcon(folder?'folder':leaf.kind),h('span',{className:'wc-lead-text'},h('span',null,folder?.name??leaf.item.name),
+              folder ? folder.description&&h('small',null,folder.description) : h('small',{className:'wc-source-hint', title:leaf.sourceHint},leaf.sourceHint))),
           folder&&h(Switch,{label:tr("启用文件夹 {p0}",{p0:folder.name}),checked:folderOn(id),disabled:busy,onChange:value=>action({action:'library',operation:'gate',id,value})}),more(id)),
-          expanded&&(folder?h('div',{className:'wc-children'},(groups.get(id)??[]).map(branch)):renderItem(leaf)));
+          expanded&&(folder?h('div',{className:'wc-children'},(groups.get(id)??[]).map(branch)):renderItem(leaf,false)));
       }
       const name=id=>folders.get(id)?.name??leaves.get(id)?.item.name??'';
       const editTitles={create:tr("新建文件夹"),edit:tr("编辑文件夹"),move:tr("移动到…"),dissolve:tr("解散文件夹")};
@@ -814,14 +819,18 @@ function installLocale(ctx) {
       const entries = ['skills','mcp'].flatMap(kind => (view?.[kind] ?? []).map(item => {
         const id = kind === 'skills' ? 'skill:' + item.name : 'mcp:' + item.id;
         const fields = [item.name, item.description, item.path, item.source, item.workspace, item.translation?.title, item.translation?.description];
-        const sourceWorkspaces = item.workspaceSources?.map(source => source.workspace) ?? (item.workspace ? [item.workspace] : []);
-        const workspaceNames = sourceWorkspaces.map(path => workspaceOptions.get(path)?.title ?? path);
-        fields.push(...workspaceNames, ...(item.workspaceSources ?? []).flatMap(source => [source.workspace, source.path]));
+        const locations = item.locations ?? [];
+        const labels = locations.map(location => {
+          const workspaceTitle = workspaceOptions.get(location.workspace)?.title || location.workspace.split(/[\\/]/).filter(Boolean).at(-1);
+          fields.push(workspaceTitle, location.workspace, location.app, location.shortPath, location.path, location.target);
+          return [workspaceTitle || location.app, location.shortPath].filter(Boolean).join(' · ');
+        });
+        const sourceHint = (labels[0] || tr("已注册来源")) + (labels.length > 1 ? ' · +' + (labels.length - 1) : '');
         for (let parent = nodes.get(id)?.parent; parent; parent = nodes.get(parent)?.parent) {
           const folder = nodes.get(parent);
           fields.push(folder.name, folder.description);
         }
-        return { id, kind, item, workspaceLabel: workspaceNames.join(' · '), match: fields.filter(Boolean).some(text => text.toLowerCase().includes(query)) };
+        return { id, kind, item, sourceHint, match: fields.filter(Boolean).some(text => text.toLowerCase().includes(query)) };
       }));
       const translationItems = entries.filter(row => row.match && (tab === 'all' || tab === row.kind)).flatMap(({id,item}) => [
         { key:id, item, name:item.name }, ...(item.toolDetails ?? []).map(tool => ({key:'tool:' + tool.name, item:tool, name:item.name + ' › ' + tool.name}))
@@ -901,15 +910,15 @@ function installLocale(ctx) {
             h('details', { className: 'wc-source' }, h('summary', null, tr("查看原文")), h('p', { className: 'wc-description' }, item.description))) : item.description && h('p', { className: 'wc-description' }, item.description),
           item.translation?.status === 'same_language' && h('p', { className:'wc-muted' }, tr("已是目标语言")));
       }
-      function renderItem({id,item,kind,workspaceLabel}) {
+      function renderItem({id,item,kind,sourceHint}, showSource = true) {
         const isMcp = kind === 'mcp', key = isMcp ? item.id : item.name;
         const foreign = isMcp && item.workspace && workspace !== item.workspace;
         const select=h(RuleSelect,{label:item.name+tr(" 规则"),value:item.rule===null?'inherit':String(item.rule),disabled:busy||!!view.error||!!foreign,options:[{id:'inherit',label:workspace?tr("继承全局"):tr("使用默认")},{id:'true',label:tr("启用")},{id:'false',label:tr("禁用")}],onChange:value=>action({action:'rule',kind,key,value:value==='inherit'?null:value==='true'})});
         return h('article', { className: 'wc-card', key, 'data-capability': key },
-          h('div', { className: 'wc-row' }, h('strong', { className: 'wc-name' }, item.name),
+          h('div', { className: 'wc-row' }, h('div', {className:'wc-entry-heading'}, h('strong', { className: 'wc-name' }, item.name),
+              showSource && h('small', { className:'wc-source-hint', title:sourceHint }, sourceHint)),
             h('span', { className: 'wc-badge ' + (item.enabled ? 'wc-on' : 'wc-off') }, item.enabled ? tr("可用") : isMcp && item.requested && !item.approved ? tr("待批准") : tr("已禁用")), select),
           description(item),
-          workspaceLabel && h('p', { className: 'wc-source', title: item.workspace || item.workspaceSources?.map(source => source.path || source.workspace).join('\n') }, tr("所属工作区：") + workspaceLabel),
           foreign && h('p', { className: 'wc-muted' }, tr("切换到该来源工作区后可设置。")),
           item.blockedBy && h('p', { className: 'wc-muted' }, tr("已随文件夹「{p0}」停用", { p0: item.blockedBy })),
           item.mixedOfficeRules && h('p', { className: 'wc-muted' }, tr("旧 Office 格式的权限不同。请选择统一的 Office 规则。")),
@@ -926,7 +935,9 @@ function installLocale(ctx) {
             item.approved && !item.native && h('p', { className: 'wc-source' }, tr("此配置已批准；修改源配置后需要重新批准。"))),
           workspace && h('p', { className: 'wc-source' }, tr("全局：") + (item.global ? tr("启用") : tr("禁用")) + (item.rule === null ? tr(" · 当前继承全局") : tr(" · 当前使用工作区规则"))),
           h('div', { className:'wc-item-footer' },
-            h('p', { className:'wc-source wc-item-path' }, tr("来源：") + (item.path || item.source) + (!isMcp ? ' · ' + item.provider : '')),
+            h('details', { className:'wc-source wc-item-path' }, h('summary', null, tr("完整来源")),
+              (item.locations?.some(location => location.path) ? item.locations.filter(location => location.path) : [{ path: item.path || item.source }])
+                .map((location, index) => h('div', { key:index }, h('p', null, location.path), location.target && h('p', null, '↳ ' + location.target)))),
             translationActions(item, id)));
       }
       return h('section', { className:'wc-page' },

@@ -4,6 +4,27 @@ import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Discovery, normalizeMcp, publicMcp } from '../discovery.js';
+import { sourceLocation } from '../source-location.js';
+
+test('source labels show the import location, with resolved files kept for details', () => {
+  const home = join(tmpdir(), 'user'), workspace = join(home, 'dialogue');
+  const roots = { home, dshHome: join(home, '.dsh'), workspaces: [{ path: workspace }] };
+  const entry = join(workspace, '.dsh/skills/quarkclouddrive');
+  const target = join(workspace, '.quarkhome/.agents/skills/quarkclouddrive/SKILL.md');
+  assert.deepEqual(sourceLocation({ kind: 'skills', name: 'quarkclouddrive', file: target, source: 'project-dsh',
+    resourceBase: { kind: 'directory', path: entry } }, roots), {
+    workspace, app: 'DSH', shortPath: '.dsh/skills', path: join(entry, 'SKILL.md'), target
+  });
+  const imported = (name, folder) => sourceLocation({ kind: 'skills', name, file: join(home, folder, 'skills', name, 'SKILL.md'), source: 'custom' }, roots);
+  const ccSwitch = imported('example', '.cc-switch'), codex = imported('example', '.codex');
+  assert.equal(ccSwitch.app, 'CC Switch');
+  assert.equal(ccSwitch.shortPath, '~/.cc-switch/skills');
+  assert.equal(codex.app, 'Codex');
+  assert.equal(codex.shortPath, '~/.codex/skills');
+  assert.equal(imported('example', '.codex-old').app, '');
+  const mcp = sourceLocation({ kind: 'mcp', file: join(home, '.claude.json') + '#projects:' + workspace, workspace }, roots);
+  assert.deepEqual(mcp, { workspace, app: 'Claude', shortPath: '~/.claude.json', path: join(home, '.claude.json') });
+});
 
 test('stdio configs have stable identity and credential-sensitive approval hashes without exposing secrets', () => {
   const row = normalizeMcp('test', { command: 'node', args: ['secret-key'], env: { TOKEN: 'SECRET_A' } }, '/tmp/source');

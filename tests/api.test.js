@@ -72,10 +72,12 @@ test('global defaults lists workspace Skills and applies their rules where the S
   assert.deepEqual(global.skills.map(skill => skill.name), ['baidu-drive', 'common', 'quark-drive']);
   const [baidu, shared, quark] = global.skills;
   assert.deepEqual(baidu.workspaceSources, [{ workspace: dialogue, path: local(dialogue, 'baidu-drive').path }]);
+  assert.deepEqual(baidu.locations, [{ workspace: dialogue, app: 'DSH', shortPath: '.dsh/skills', path: local(dialogue, 'baidu-drive').path }]);
   assert.equal(quark.workspaceSources[0].workspace, other);
   assert.equal(shared.path, common.path);
   assert.equal(shared.enabled, true);
   assert.equal(shared.workspaceSources[0].workspace, dialogue);
+  assert.equal(shared.locations.length, 2);
   const change = { revision: 0, action: 'rule', kind: 'skills', key: 'baidu-drive', value: true };
   await assert.rejects(api.action({ ...change, workspace: other }), { status: 404 });
   const updated = await api.action(change);
