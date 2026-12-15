@@ -14,7 +14,7 @@ export function canonical(path) {
 export function workspaceOf(scope, cwd) {
   const chain = scopeChainOf(scope);
   for (const item of chain.reverse()) {
-    const path = item?.session?.header?.cwd;
+    const path = item?.session && (item.ctx?.get?.('workingDirectory')?.get(item.session) ?? item.session.header?.cwd);
     if (path) return canonical(path);
   }
   return canonical(cwd);

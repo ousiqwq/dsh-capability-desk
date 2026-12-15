@@ -57,7 +57,10 @@ export class TranslationService {
   }
   async prepareCache(options={}){
     this.rememberModel(options.selection);this.rememberModel(this.ctx.get('agentDefaultModel')?.currentSelection?.());
-    if(options.sessionId)this.rememberModel(this.ctx.get('agents')?.get(options.sessionId)?.session?.requestHeader?.()?.config);
+    if(options.sessionId) {
+      const agent = this.ctx.get('agents')?.get(options.sessionId);
+      this.rememberModel(agent?.model?.current?.() ?? agent?.session?.requestHeader?.()?.config);
+    }
     const controller=this.ctx.get('sessionController');
     if(!this.historyLoaded&&controller?.list&&!this.historyPromise){
       this.historyPromise=controller.list({},this.abort.signal).then(result=>{
@@ -78,7 +81,7 @@ export class TranslationService {
   model(options = {}) {
     const agent = options.sessionId ? this.ctx.get('agents')?.get(options.sessionId) : undefined;
     const llm = this.ctx.get('llm'), providers=llm?.listProviders()??[];
-    const sessionSelection=agent?.session?.requestHeader?.()?.config;
+    const sessionSelection=agent?.model?.current?.() ?? agent?.session?.requestHeader?.()?.config;
     const selection = options.selection ?? (sessionSelection&&providers.some(provider=>provider.id===sessionSelection.provider)?sessionSelection:undefined) ?? this.ctx.get('agentDefaultModel')?.currentSelection?.();
     if (!selection || typeof selection.provider !== 'string' || !selection.provider || selection.provider.length > 256 || typeof selection.model !== 'string' || !selection.model || selection.model.length > 512) throw new PolicyError('请先在 DeepSeek 界面选择可用的模型。', 503);
     if (!llm || !providers.some(provider => provider.id === selection.provider)) throw new PolicyError('当前界面所选模型的服务尚未就绪。', 503);

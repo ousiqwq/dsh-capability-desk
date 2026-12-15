@@ -68,7 +68,7 @@ export async function apply(ctx, config) {
     if (discovery.scanPromise) await discovery.scanPromise;
     await discovery.scan(); await runtime.changed();
   }
-  const discovery = new Discovery({ home, dshHome, workspaces, schemas: () => runtime?.originalSchemas() ?? ctx.tools.schemas(), snapshot: options => runtime.originalSnapshot(options), includeExternal: () => store.state.discovery.includeExternal });
+  const discovery = new Discovery({ home, dshHome, workspaces, schemas: () => runtime?.originalSchemas() ?? [], managed: () => ctx.get('mcpManager')?.list() ?? [], snapshot: options => runtime.originalSnapshot(options), includeExternal: () => store.state.discovery.includeExternal });
   runtime = createRuntime(ctx, store, discovery);
   await syncSources();
   const translations = await new TranslationService(ctx, join(config.dataDir || join(dshHome, 'workspace-capabilities'), 'translations.json'), { targetLanguage: () => { const value = config.translationTargetLanguage; return value?.get ? value.get() : typeof value === 'function' ? value() : value ?? ''; } }).init();

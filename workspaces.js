@@ -9,7 +9,7 @@ export function collectWorkspaces({ cwd, registered = [], agents = [], rules = {
     entries.set(path, { path, title: title || entries.get(path)?.title || path.split('/').at(-1) || path });
   };
   add(cwd);
-  for (const agent of agents) add(agent.session?.header?.cwd);
+  for (const agent of agents) add(agent.session && (agent.ctx?.get?.('workingDirectory')?.get(agent.session) ?? agent.session.header?.cwd));
   for (const path of Object.keys(rules)) add(path);
   for (const item of registered) add(item.path, item.title);
   return [...entries.values()].sort((a, b) => a.path.localeCompare(b.path));

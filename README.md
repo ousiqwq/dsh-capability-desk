@@ -6,7 +6,7 @@
 
 ## 安装
 
-使用 Node.js **26.13.1 或以上**。支持 DSH Web **0.2.1-rc.3、0.2.1-rc.5、0.2.2-rc.2 和 0.2.3-alpha.2**。
+GitHub 版 **1.3.6** 已在 **DSH Web 0.3.0-rc.2** 和 **Node.js 26.13.1** 上验证。请在运行 DSH 的主机上选择一种方式安装。
 
 **已安装 DSH CLI**
 
@@ -17,16 +17,14 @@ dsh plugin --profile web add github:ousiqwq/dsh-capability-desk
 **通过 npx**
 
 ```sh
-npx --yes --package=@deepseek-ai/dsh@0.2.3-alpha.2 --package=pnpm@11.28.5 dsh plugin --profile web add github:ousiqwq/dsh-capability-desk
+npx --yes --package=@deepseek-ai/dsh@0.3.0-rc.2 --package=pnpm@11.28.5 dsh plugin --profile web add github:ousiqwq/dsh-capability-desk
 ```
 
-在 DSH 主机上执行。如果使用其他配置，把 `web` 换成对应的 profile 名称。安装后在「插件管理」确认已启用。入口还未出现时，重启对应的 DSH 配置。
-
-下方界面为 GitHub 版。
+使用其他配置时，把 `web` 换成对应的配置名。重启该配置后，在「插件管理」中确认插件已启用。以上命令从 GitHub 安装插件。
 
 ## 打开列表并整理能力
 
-打开 **设置 → Skill 与 MCP**。「全局默认」显示所有已发现的条目，可设置 Skill 的默认启用规则。工作区可继承或覆盖全局规则。来源标记显示 Skill 所在的工作区。
+打开 **设置 → Skill 与 MCP**。「全局默认」显示所有已发现的条目，可设置 Skill 的默认启用规则。工作区可继承或覆盖全局规则。名称下方的来源标记显示工作区、DSH 或其他应用及简化路径。
 
 ![Skill 与 MCP 文件夹视图，标出视图切换和子文件夹](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/skills.png?v=readme-20261128)
 
@@ -34,6 +32,8 @@ npx --yes --package=@deepseek-ai/dsh@0.2.3-alpha.2 --package=pnpm@11.28.5 dsh pl
 2. **文件夹**支持嵌套与整体开关。用「新建文件夹」添加分类，把 Skill、MCP 或子文件夹拖入其中，也可从右键菜单选择「移动到…」。
 
 ## 查看 MCP 连接和工具
+
+管理列表会保留已配置但尚未连接的 MCP。标准和 PTC 模式按当前成员及工作区的规则提供工具。若在模型生成回复时禁用工具，执行前仍会核对权限。
 
 切到「MCP」并选「平铺卡片」可直接查看连接状态和工具说明。外部 MCP 首次连接前需要批准其配置。
 

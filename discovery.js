@@ -80,8 +80,8 @@ function nativeEntries(value, output = []) {
   return output;
 }
 export class Discovery {
-  constructor({ home, dshHome, snapshot, schemas, workspaces, includeExternal = () => false }) {
-    Object.assign(this, { home, dshHome, snapshot, schemas, workspaces, includeExternal }); this.rows = new Map(); this.issues = []; this.scannedAt = null; this.scanPromise = null;
+  constructor({ home, dshHome, snapshot, schemas, workspaces, managed = () => [], includeExternal = () => false }) {
+    Object.assign(this, { home, dshHome, snapshot, schemas, workspaces, managed, includeExternal }); this.rows = new Map(); this.issues = []; this.scannedAt = null; this.scanPromise = null;
   }
   async sources() {
     const sources = [
@@ -125,6 +125,12 @@ export class Discovery {
           }
         }
       } catch (error) { if (error.code !== 'ENOENT') issues.push({ source, message: error.code === 'EACCES' ? '没有读取权限。' : '无法解析配置；未执行或修改该文件。' }); }
+    }
+    // Manager entries can be configured but have no live tools yet.
+    for (const { name, configured } of this.managed()) {
+      if (!configured || [...rows.values()].some(r => r.namespace === name)) continue;
+      const id = 'native:' + name;
+      rows.set(id, { id, name, namespace: name, source: 'DSH MCP Manager', workspace: '', native: true, fingerprint: hash(id) });
     }
     // Include live native MCP tools even when their bundle config is outside the known files.
     for (const tool of this.schemas()) {

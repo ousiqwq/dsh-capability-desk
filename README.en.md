@@ -6,7 +6,7 @@ Manage Skills and MCP servers in DeepSeek Harness. Organize entries into folders
 
 ## Installation
 
-Use Node.js **26.13.1 or later**. Supports DSH Web **0.2.1-rc.3, 0.2.1-rc.5, 0.2.2-rc.2, and 0.2.3-alpha.2**.
+The GitHub build **1.3.6** was tested with **DSH Web 0.3.0-rc.2** and **Node.js 26.13.1**. Run either command on the DSH host.
 
 **With the DSH CLI**
 
@@ -17,16 +17,14 @@ dsh plugin --profile web add github:ousiqwq/dsh-capability-desk
 **With npx**
 
 ```sh
-npx --yes --package=@deepseek-ai/dsh@0.2.3-alpha.2 --package=pnpm@11.28.5 dsh plugin --profile web add github:ousiqwq/dsh-capability-desk
+npx --yes --package=@deepseek-ai/dsh@0.3.0-rc.2 --package=pnpm@11.28.5 dsh plugin --profile web add github:ousiqwq/dsh-capability-desk
 ```
 
-Run on the DSH host. Replace `web` with your profile name if needed. Enable the plugin in Plugin Manager. If its controls do not appear, restart that DSH profile.
-
-The screenshots below show the GitHub version.
+Both commands install the plugin from GitHub. Replace `web` with your profile name if needed. Restart that profile and check that the plugin is enabled in Plugin Manager.
 
 ## Open and organize the library
 
-Open **Settings → Skills and MCP**. Global defaults lists all discovered entries and controls the default enablement of Skills. Each workspace can inherit or override these rules. Workspace source labels indicate where a Skill was found.
+Open **Settings → Skills and MCP**. Global defaults lists all discovered entries and controls the default enablement of Skills. Each workspace can inherit or override these rules. Source labels show the workspace, DSH, or external app and a shortened path.
 
 ![The folder view highlighting the view switcher and a nested folder](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/skills.en.png?v=readme-20261128)
 
@@ -34,6 +32,8 @@ Open **Settings → Skills and MCP**. Global defaults lists all discovered entri
 2. **Folders** can be nested and enabled or disabled as a group. Create a folder, then drag Skills, MCP servers, or subfolders into it. The context menu also offers Move to….
 
 ## View MCP connections and tools
+
+The library also lists configured MCP servers that have not connected. Standard and PTC modes apply the active agent and workspace rules. Tool access is checked again before execution, including when you disable a tool while the model is responding.
 
 Choose **MCP** and **Flat cards** to see connection status and tool descriptions. Approve an external MCP configuration before its first connection.
 

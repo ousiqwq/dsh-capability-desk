@@ -61,34 +61,33 @@ export function createRuntime(ctx, store, discovery) {
       else delete skillTarget.get;
     }
   }, 'capabilities: skill policy');
-  const toolTarget = ctx.tools[symbols.original];
-  const originalDefinitions = toolTarget.definitions, originalSchemas = toolTarget.schemas;
-  const definitionDescriptor = Object.getOwnPropertyDescriptor(toolTarget, 'definitions');
-  let catalogReads = 0, capabilityViewActive = true;
-  function catalogSchemas(...args) {
-    catalogReads++;
-    try { return originalSchemas.apply(toolTarget, args); }
-    finally { catalogReads--; }
+  // rc.2 roots both include the same ToolSource. A scope's own load_tools
+  // registrations do not inherit restrict(). Filter that last boundary too,
+  // without changing root selection or the management catalog.
+  const sourceView = ctx.tools[symbols.original].registrations;
+  if (!sourceView?.getAll || !sourceView?.get) throw new Error('当前宿主缺少工具来源接口。');
+  const readAll = sourceView.getAll, readOne = sourceView.get;
+  const catalogSchemas = () => readAll.call(sourceView);
+  const resources = new Set(['list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource']);
+  function visible(name, scope) {
+    if (closed || (!name.startsWith('mcp__') && !resources.has(name))) return true;
+    const workspace = workspaceOf(scope);
+    if (resources.has(name)) return [...discovery.rows.values()].some(row => rowAllowed(row, workspace));
+    return toolAllowed(name, workspace);
   }
-  function definitions(scope, ...args) {
-    const rows = originalDefinitions.call(this, scope, ...args);
-    if (catalogReads || !capabilityViewActive) return rows;
-    const workspace = workspaceOf(scope ?? scopeOf(this.ctx));
-    const hasResources = [...discovery.rows.values()].some(row => rowAllowed(row, workspace));
-    return rows.filter(tool => ['list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource'].includes(tool.name)
-      ? hasResources : toolAllowed(tool.name, workspace));
+  function filteredAll(scope) {
+    return readAll.call(this, scope).filter(tool => visible(tool.name, scope));
   }
-  // rc.2 schema providers run after the text waterfall. Filter the public
-  // capability view used by native and PTC executors, preserving the full catalog.
-  if (typeof toolTarget.setExecutor === 'function') {
-    toolTarget.definitions = definitions;
-    ctx.effect(() => () => {
-      capabilityViewActive = false;
-      if (toolTarget.definitions !== definitions) return;
-      if (definitionDescriptor) Object.defineProperty(toolTarget, 'definitions', definitionDescriptor);
-      else delete toolTarget.definitions;
-    }, 'capabilities: executor capability view');
+  function filteredOne(name, scope) {
+    return visible(name, scope) ? readOne.call(this, name, scope) : undefined;
   }
+  sourceView.getAll = filteredAll;
+  sourceView.get = filteredOne;
+  ctx.effect(() => () => {
+    closed = true;
+    if (sourceView.getAll === filteredAll) sourceView.getAll = readAll;
+    if (sourceView.get === filteredOne) sourceView.get = readOne;
+  }, 'capabilities: scoped tool declarations');
   ctx.tools.guard(exec => toolAllowed(exec.name, workspaceOf(exec.agent), exec.arguments)
     ? undefined : '此工作区的 Skill 与 MCP 设置已禁用该 MCP，或尚未批准连接。');
 
@@ -134,6 +133,9 @@ export function createRuntime(ctx, store, discovery) {
   }
   ctx.on('tools/change', scheduleRestrictions);
   ctx.on('agent/created', scheduleRestrictions);
+  ctx.on('session/event', (_session, event) => {
+    if (event.type === 'workspace-root/change') scheduleRestrictions();
+  });
   ctx.on('agent/disposed', ({ agent }) => { restrictions.get(agent)?.dispose(); restrictions.delete(agent); });
   async function reconcile() {
     if (closed) return;

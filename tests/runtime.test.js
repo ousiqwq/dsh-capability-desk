@@ -16,6 +16,7 @@ import { installLegacySkillPolicy } from './legacy-skill-policy.js';
 
 export async function fixture(t) {
   const ctx = new Context();
+  await ctx.plugin((await import('@deepseek-ai/dsh-session-data-persisted')).default);
   if (SystemPrompt.inject?.includes('sessionProjections')) {
     await ctx.plugin((await import('@deepseek-ai/dsh-session-projection')).default).await();
   }
@@ -23,7 +24,7 @@ export async function fixture(t) {
   await mountExecutor(ctx);await ctx.plugin(SkillRegistry).await(); await ctx.plugin(McpResources).await();
   const store = { state: emptyPolicy() }, agents = [];
   ctx.provide('agents'); ctx.set('agents', { list: () => agents });
-  const discovery = new Discovery({ home: '/tmp/none', dshHome: '/tmp/none', schemas: () => ctx.tools.schemas(), workspaces: async () => [{ path: '/tmp/a' }, { path: '/tmp/b' }] });
+  const discovery = new Discovery({ home: '/tmp/none', dshHome: '/tmp/none', schemas: () => runtime.originalSchemas(), workspaces: async () => [{ path: '/tmp/a' }, { path: '/tmp/b' }] });
   let runtime;
   const plugin = ctx.plugin({ name: 'test-policy', inject: ['skills', 'tools', 'agents'], async apply(child) { runtime = createRuntime(child, store, discovery); } }); await plugin.await();
   t.after(async () => { await ctx.fiber.dispose(); });
@@ -139,10 +140,10 @@ test('real ToolRuntime guards block MCP and resources, allow ordinary tools, and
   f.store.state.global.mcp[row.id] = true;
   assert.equal((await f.execute('mcp__test__ping')).isError, false);
   const a = f.agent(); f.store.state.workspaces['/tmp/a'] = { skills: {}, mcp: { [row.id]: false } }; await f.runtime.changed();
-  assert.equal(f.ctx.tools.schemas(a).some(tool => tool.name === 'mcp__test__ping'), false);
+  assert.equal(f.ctx.tools.getAll(a).some(tool => tool.name === 'mcp__test__ping'), false);
   assert.equal((await f.execute('mcp__test__ping', {}, a)).isError, true);
   register('mcp__test__new'); await new Promise(resolve => setImmediate(resolve));
-  assert.equal(f.ctx.tools.schemas(a).some(tool => tool.name === 'mcp__test__new'), false);
+  assert.equal(f.ctx.tools.getAll(a).some(tool => tool.name === 'mcp__test__new'), false);
   f.store.state.workspaces['/tmp/a'].mcp[row.id] = true; await f.runtime.changed();
   assert.equal((await f.execute('mcp__test__new', {}, a)).isError, false);
   f.ctx.mcpResources.register('test', { request: async () => { calls++; return { resources: [] }; } });
@@ -182,14 +183,14 @@ test('approved stdio MCP connects using the native client, dispatches and discon
   f.discovery.rows.set(row.id,row);f.store.state.global.mcp[row.id]=true;
   await f.runtime.sync(); assert.equal(f.runtime.connectionStatus(row),'disconnected');
   f.store.state.approvals[row.id]=row.fingerprint;await f.runtime.sync();
-  for(let i=0;i<100&&!f.ctx.tools.schemas().some(t=>t.name==='mcp__'+row.namespace+'__ping');i++)await new Promise(r=>setTimeout(r,20));
-  const name='mcp__'+row.namespace+'__ping';assert.ok(f.ctx.tools.schemas().some(t=>t.name===name),f.runtime.connectionStatus(row));
+  for(let i=0;i<100&&!f.ctx.tools.getAll().some(t=>t.name==='mcp__'+row.namespace+'__ping');i++)await new Promise(r=>setTimeout(r,20));
+  const name='mcp__'+row.namespace+'__ping';assert.ok(f.ctx.tools.getAll().some(t=>t.name===name),f.runtime.connectionStatus(row));
   assert.equal((await f.execute(name)).isError,false);assert.equal(await readFile(log,'utf8'),'called\n');
   const a=f.agent();f.store.state.workspaces['/tmp/a']={skills:{},mcp:{[row.id]:false}};
   assert.equal((await f.execute(name,{},a)).isError,true);assert.equal(await readFile(log,'utf8'),'called\n');
   assert.equal((await f.execute('read_mcp_resource',{server:row.namespace,uri:'test://one'},a)).isError,true);
   f.store.state.global.mcp[row.id]=false;await f.runtime.changed();
-  assert.equal(f.runtime.connectionStatus(row),'disconnected');assert.ok(!f.ctx.tools.schemas().some(t=>t.name===name));
+  assert.equal(f.runtime.connectionStatus(row),'disconnected');assert.ok(!f.ctx.tools.getAll().some(t=>t.name===name));
 });
 
 test('MCP respects workspace revocation with the loading mode supported by the host', async t => {
@@ -320,16 +321,45 @@ test('executor schemas respect workspace policy while management keeps disabled 
   const raw=f.ctx.tools[symbols.original];
   await f.plugin.dispose();
   assert.equal(Object.hasOwn(raw,'definitions'),false);
-  assert.ok(f.ctx.tools.schemas().some(tool=>tool.name==='mcp__disabled__ping'));
+  assert.ok(f.ctx.tools.getAll().some(tool=>tool.name==='mcp__disabled__ping'));
 });
 
 test('a later tool-view hook survives unload without retaining the disabled capability policy', async t => {
   const f=await fixture(t), raw=f.ctx.tools[symbols.original];
-  if(typeof raw.setExecutor!=='function'){t.skip('Executor-owned views start in rc.2');return;}
+  const view=raw.registrations;
   f.discovery.rows.set('native:disabled',{id:'native:disabled',name:'disabled',namespace:'disabled',native:true,workspace:''});
   f.ctx.tools.register(defineTool({name:'mcp__disabled__ping',description:'disabled',parameters:{},output:{schema:{type:'json'},render:(_args,value)=>[{type:'text',text:JSON.stringify(value)}]},execute:async()=>true}));
-  const policy=raw.definitions, later=function(...args){return policy.apply(this,args);};
-  raw.definitions=later;assert.ok(!f.ctx.tools.schemas().some(x=>x.name==='mcp__disabled__ping'));
-  await f.plugin.dispose();assert.equal(raw.definitions,later);assert.ok(f.ctx.tools.schemas().some(x=>x.name==='mcp__disabled__ping'));
-  delete raw.definitions;
+  const policy=view.getAll, later=function(...args){return policy.apply(this,args);};
+  view.getAll=later;assert.ok(!f.ctx.tools.getAll().some(x=>x.name==='mcp__disabled__ping'));
+  await f.plugin.dispose();assert.equal(view.getAll,later);assert.ok(f.ctx.tools.getAll().some(x=>x.name==='mcp__disabled__ping'));
+  view.getAll=policy;
+});
+
+test('PTC bindings and locally loaded tools follow the active workspace just like standard tools', async t => {
+  const { PtcToolRegistry } = await import('@deepseek-ai/dsh-tool-registry-ptc');
+  const f = await fixture(t);
+  const row = { id: 'native:scope', name: 'scope', namespace: 'scope', native: true, source: 'native', workspace: '' };
+  f.discovery.rows.set(row.id, row);
+  const owner = f.agent('/tmp/a'), other = f.agent('/tmp/b');
+  const registry = new PtcToolRegistry(f.ctx, { name: 'run_code', runtime: {
+    language: 'typescript', retainsState: false, isolation: 'fixture', programFormat: 'repl',
+    executionInstructions: 'Test only', timeout: {defaultMs: 60000, maxMs: 120000}, release() {},
+  } });
+  owner.ctx.tools.setRoot(registry);
+  const add = (ctx,name) => ctx.tools.register(defineTool({ name, description: name, parameters: {},
+    output: { schema: {type:'string'}, render: (_,text) => [{type:'text',text}] }, execute: async () => 'pong' }));
+  add(f.ctx, 'mcp__scope__load_tools');
+  add(owner.ctx, 'mcp__scope__ping');
+  const names = () => registry.bindings(owner).map(x => x.name).filter(n => n.startsWith('mcp__scope__')).sort();
+  f.store.state.global.mcp[row.id] = true;
+  await f.runtime.changed();
+  assert.deepEqual(names(), ['mcp__scope__load_tools','mcp__scope__ping']);
+  f.store.state.workspaces['/tmp/a'] = { skills: {}, mcp: { [row.id]: false } };
+  await f.runtime.changed();
+  assert.deepEqual(names(), []);
+  assert.ok(f.ctx.tools.get('mcp__scope__load_tools',other));
+  assert.equal(f.ctx.tools.get('mcp__scope__ping',other),undefined);
+  delete f.store.state.workspaces['/tmp/a'];
+  await f.runtime.changed();
+  assert.deepEqual(names(), ['mcp__scope__load_tools','mcp__scope__ping']);
 });
