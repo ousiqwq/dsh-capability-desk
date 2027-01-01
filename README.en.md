@@ -4,24 +4,29 @@
 
 Manage Skills and MCP servers in DeepSeek Harness. Organize entries into folders, set workspace rules, and read or translate descriptions.
 
-## Isolated installation
+## Installation
 
-Local release **1.4.0-local.5** targets DSH Web **0.4.1-alpha.1** and Node 26.13.1. Set HOME, DSH_HOME and the temporary and cache directories to a disposable profile. Use the target dsh CLI. Build in the source directory or run just the last command beside the packaged tarball.
+The GitHub build **1.4.0-local.5** was tested with **DSH Web 0.4.1-alpha.1** and **Node.js 26.13.1**. Run either command on the DSH host.
 
-~~~sh
-npm ci --ignore-scripts --no-fund --no-audit
-npm run check
-npm test
-npm pack
-dsh plugin --profile web add "$PWD/dsh-plugin-workspace-capabilities-1.4.0-local.5.tgz"
-~~~
+**With the DSH CLI**
 
-Restart the test profile and verify Skills & MCP in Plugin Manager. All runtime JS in dist is generated from TypeScript and TSX. Workspaces sharing a main directory share its rules, with confirmation required for grants. Remote machines and additional directories receive no local grants. For rollback restore the previous host, plugin, profile, policy.json and translations.json from one snapshot. Never share a test home with production.
+```sh
+dsh plugin --profile web add https://github.com/ousiqwq/dsh-capability-desk/archive/refs/heads/main.tar.gz
+```
+
+**With npx**
+
+```sh
+npx --yes --package=@deepseek-ai/dsh@0.4.1-alpha.1 --package=pnpm@11.28.5 dsh plugin --profile web add https://github.com/ousiqwq/dsh-capability-desk/archive/refs/heads/main.tar.gz
+```
+
+Both commands install the plugin from GitHub. Replace `web` with your profile name if needed. Restart that profile and check that the plugin is enabled in Plugin Manager.
 
 ## Open and organize the library
 
-Open **Settings → Skills and MCP**. Global defaults lists all discovered entries and controls the default enablement of Skills. Each workspace can inherit or override these rules. Source labels show the workspace, DSH, or external app and a shortened path.
+Open **Settings → Skills and MCP**. Global defaults lists all discovered entries and controls the default enablement of Skills. Each workspace can inherit or override these rules. Workspaces with the same local root share their rules. Source labels show the workspace, DSH, or external app and a shortened path.
 
+![The folder view highlighting the view switcher and a nested folder](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/skills.en.png?v=readme-20261128)
 
 1. **View switcher** alternates between folders and flat cards.
 2. **Folders** can be nested and enabled or disabled as a group. Create a folder, then drag Skills, MCP servers, or subfolders into it. The context menu also offers Move to….
@@ -32,6 +37,7 @@ The library also lists configured MCP servers that have not connected. Standard 
 
 Choose **MCP** and **Flat cards** to see connection status and tool descriptions. Approve an external MCP configuration before its first connection.
 
+![An MCP card highlighting the view switcher and tool descriptions](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/mcp.en.png?v=readme-20261128)
 
 ## List, discovery, and translation settings
 
@@ -39,6 +45,7 @@ Open **Settings → Discovery sources** to control DSH Skill discovery and scann
 
 Settings also cover saved list expansion and translation. Use **Translation** to set the target language or translate the visible list. In either view, open an entry’s card to translate it or clear its translation.
 
+![Skills and MCP settings highlighting the list expansion option](https://raw.githubusercontent.com/ousiqwq/dsh-capability-desk/main/docs/images/settings.en.png?v=readme-20261128)
 
 Translations are saved locally for display. Workspace rules apply in Standard, PTC, and subagents.
 
