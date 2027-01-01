@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Compétences et MCP",
+    "description": "Recherchez des compétences et des outils MCP, traduisez leurs descriptions et gérez leur disponibilité par espace de travail.",
+    "detail": "docs/overview.fr.md"
+  }
+}

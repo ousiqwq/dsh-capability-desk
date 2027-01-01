@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "スキルと MCP",
+    "description": "スキルや MCP ツールを検索し、説明の翻訳やワークスペースごとの有効化を行います。",
+    "detail": "docs/overview.ja.md"
+  }
+}

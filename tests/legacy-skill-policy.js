@@ -1,5 +1,5 @@
 import { scopeOf } from '@deepseek-ai/dsh-scope';
-import { allowed, workspaceOf } from '../policy.js';
+import { allowed, workspaceOf } from '../dist/policy.js';
 
 // Frozen v1.2.1 hooks: the live-upgrade test must exercise the published bug.
 export function installLegacySkillPolicy(ctx, store) {

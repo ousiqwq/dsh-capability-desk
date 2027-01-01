@@ -13,3 +13,5 @@ artifacts/
 policy.json
 policy.json.bak
 translations.json
+
+dist/

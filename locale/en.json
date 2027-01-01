@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Skills & MCP",
-    "description": "Discover, translate, and manage global and workspace Skills and MCP."
+    "description": "Find skills and MCP tools, translate descriptions, and choose what each workspace can use.",
+    "detail": "docs/overview.en.md"
   }
 }
